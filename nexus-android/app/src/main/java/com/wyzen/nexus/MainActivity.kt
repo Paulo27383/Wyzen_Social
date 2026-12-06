@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
 import com.wyzen.nexus.core.LocalMemoryStore
 import com.wyzen.nexus.core.MemoryNote
+import com.wyzen.nexus.core.AgentPlanner
 
 private val Ink = Color(0xFF090D16)
 private val Panel = Color(0xFF151E2E)
@@ -58,20 +59,6 @@ private fun NexusTheme(content: @Composable () -> Unit) {
     ), content = content)
 }
 
-private data class PlanStep(val title: String, val detail: String, val approval: Boolean = false)
-
-private fun planFor(request: String): List<PlanStep> {
-    val steps = mutableListOf(
-        PlanStep("Clarificar o resultado", "Definir o que significa concluir esta tarefa e identificar a informação em falta."),
-        PlanStep("Dividir em etapas", "Organizar o trabalho numa sequência pequena, concreta e verificável."),
-        PlanStep("Rever o plano", "Validar prioridades, recursos necessários e possíveis obstáculos.", true)
-    )
-    if (Regex("\\b(pagar|comprar|publicar|enviar|apagar|eliminar|transferir)\\b", RegexOption.IGNORE_CASE).containsMatchIn(request)) {
-        steps += PlanStep("Confirmar antes de agir", "Nenhuma ação externa ou irreversível acontece sem a tua confirmação explícita.", true)
-    }
-    return steps
-}
-
 @Composable
 private fun NexusHome() {
     val context = LocalContext.current
@@ -80,7 +67,8 @@ private fun NexusHome() {
     var memoryDraft by remember { mutableStateOf("") }
     var memoryRevision by remember { mutableIntStateOf(0) }
     var goal by remember { mutableStateOf("") }
-    var plan by remember { mutableStateOf<List<PlanStep>>(emptyList()) }
+    val planner = remember { AgentPlanner() }
+    var plan by remember { mutableStateOf(emptyList<com.wyzen.nexus.core.PlanStep>()) }
     var submitted by remember { mutableStateOf("") }
     val notes: List<MemoryNote> = remember(memoryRevision, memoryEnabled) { memory.list() }
 
@@ -106,7 +94,7 @@ private fun NexusHome() {
                     minLines = 4, shape = RoundedCornerShape(12.dp)
                 )
                 Button(
-                    onClick = { submitted = goal.trim(); plan = planFor(submitted) },
+                    onClick = { submitted = goal.trim(); plan = planner.createPlan(submitted) },
                     enabled = goal.isNotBlank(),
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Ink),
