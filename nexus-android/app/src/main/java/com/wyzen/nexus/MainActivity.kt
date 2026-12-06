@@ -20,10 +20,12 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -32,10 +34,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
+import com.wyzen.nexus.core.LocalMemoryStore
+import com.wyzen.nexus.core.MemoryNote
 
 private val Ink = Color(0xFF090D16)
 private val Panel = Color(0xFF151E2E)
-private val Line = Color(0xFF29364C)
 private val Accent = Color(0xFF8795FF)
 private val Muted = Color(0xFF9AA7BD)
 
@@ -70,9 +74,15 @@ private fun planFor(request: String): List<PlanStep> {
 
 @Composable
 private fun NexusHome() {
+    val context = LocalContext.current
+    val memory = remember { LocalMemoryStore(context.applicationContext) }
+    var memoryEnabled by remember { mutableStateOf(memory.isEnabled()) }
+    var memoryDraft by remember { mutableStateOf("") }
+    var memoryRevision by remember { mutableIntStateOf(0) }
     var goal by remember { mutableStateOf("") }
     var plan by remember { mutableStateOf<List<PlanStep>>(emptyList()) }
     var submitted by remember { mutableStateOf("") }
+    val notes: List<MemoryNote> = remember(memoryRevision, memoryEnabled) { memory.list() }
 
     Surface(modifier = Modifier.fillMaxSize(), color = Ink) {
         Column(
@@ -124,7 +134,54 @@ private fun NexusHome() {
                     Text("Demonstração local baseada em regras. Ainda não é uma IA generativa e não executa tarefas.", color = Muted, fontSize = 11.sp)
                 }
             }
-            Text("WY ZEN NEXUS · ANDROID NATIVO · v0.1.0", color = Muted, fontSize = 9.sp, letterSpacing = 1.sp)
+            Column(
+                modifier = Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(20.dp)).padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text("MEMÓRIA LOCAL", color = Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("Ativar memória", fontWeight = FontWeight.SemiBold)
+                        Text("Desativada por padrão. Ao desligar, todas as notas são apagadas.", color = Muted, fontSize = 11.sp)
+                    }
+                    Switch(checked = memoryEnabled, onCheckedChange = {
+                        memory.setEnabled(it)
+                        memoryEnabled = it
+                        memoryRevision++
+                    })
+                }
+                if (memoryEnabled) {
+                    Text("Guarda apenas notas que adicionares. Ficam no armazenamento privado da aplicação e não são enviadas para a internet. Não guardes palavras-passe, dados bancários ou segredos. Esta versão não cifra as notas contra um dispositivo comprometido.", color = Muted, fontSize = 11.sp)
+                    OutlinedTextField(
+                        value = memoryDraft, onValueChange = { if (it.length <= 500) memoryDraft = it },
+                        modifier = Modifier.fillMaxWidth(), minLines = 2,
+                        placeholder = { Text("Uma preferência ou informação que queiras guardar...", color = Muted) }
+                    )
+                    Button(
+                        onClick = {
+                            if (memory.add(memoryDraft)) {
+                                memoryDraft = ""
+                                memoryRevision++
+                            }
+                        },
+                        enabled = memoryDraft.isNotBlank() && notes.size < 50,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Ink)
+                    ) { Text("GUARDAR NOTA") }
+                    notes.forEach { note ->
+                        var edited by remember(note.id, note.text) { mutableStateOf(note.text) }
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            OutlinedTextField(value = edited, onValueChange = { if (it.length <= 500) edited = it }, modifier = Modifier.fillMaxWidth(), minLines = 1)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(onClick = { if (memory.update(note.id, edited)) memoryRevision++ }, enabled = edited.isNotBlank()) { Text("Guardar edição") }
+                                Button(onClick = { memory.delete(note.id); memoryRevision++ }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF633B49))) { Text("Apagar") }
+                            }
+                        }
+                    }
+                    Button(onClick = { memory.clear(); memoryRevision++ }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF633B49)), modifier = Modifier.fillMaxWidth()) { Text("APAGAR TODAS AS NOTAS") }
+                }
+            }
+            Text("WY ZEN NEXUS · ANDROID NATIVO · v0.2.0", color = Muted, fontSize = 9.sp, letterSpacing = 1.sp)
         }
     }
 }
