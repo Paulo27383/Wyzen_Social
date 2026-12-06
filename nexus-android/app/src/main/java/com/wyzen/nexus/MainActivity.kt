@@ -16,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -37,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
 import com.wyzen.nexus.core.LocalMemoryStore
 import com.wyzen.nexus.core.LocalModelProfile
+import com.wyzen.nexus.core.LocalModelDownloader
 import com.wyzen.nexus.core.MemoryNote
 import com.wyzen.nexus.core.AgentPlanner
 import com.wyzen.nexus.core.DeviceDiagnostics
@@ -74,7 +76,31 @@ private fun NexusHome() {
     var plan by remember { mutableStateOf(emptyList<com.wyzen.nexus.core.PlanStep>()) }
     var submitted by remember { mutableStateOf("") }
     var diagnostics by remember { mutableStateOf<DeviceDiagnostics?>(null) }
+    var showDownloadConfirm by remember { mutableStateOf(false) }
+    var modelDownloadStarted by remember { mutableStateOf(false) }
+    var downloadStatus by remember { mutableStateOf("Modelo ainda não descarregado.") }
     val notes: List<MemoryNote> = remember(memoryRevision, memoryEnabled) { memory.list() }
+
+    if (showDownloadConfirm) {
+        AlertDialog(
+            onDismissRequest = { showDownloadConfirm = false },
+            title = { Text("Descarregar modelo local?") },
+            text = { Text("O ficheiro tem aproximadamente 105 MB. A transferência pode consumir pelo menos esse volume dos teus dados móveis. Não será iniciada sem a tua confirmação. Queres continuar?") },
+            confirmButton = {
+                Button(onClick = {
+                    showDownloadConfirm = false
+                    try {
+                        LocalModelDownloader.enqueue(context.applicationContext)
+                        modelDownloadStarted = true
+                        downloadStatus = "Transferência iniciada. Acompanha a notificação do Android."
+                    } catch (error: Exception) {
+                        downloadStatus = "Não foi possível iniciar a transferência."
+                    }
+                }) { Text("SIM, DESCARREGAR") }
+            },
+            dismissButton = { Button(onClick = { showDownloadConfirm = false }) { Text("CANCELAR") } }
+        )
+    }
 
     Surface(modifier = Modifier.fillMaxSize(), color = Ink) {
         Column(
@@ -134,8 +160,10 @@ private fun NexusHome() {
                 Text(LocalModelProfile.displayName, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                 Text("Ficheiro: ${LocalModelProfile.fileName}", color = Muted, fontSize = 11.sp)
                 Text("Tamanho aproximado: ${LocalModelProfile.sizeLabel}. A instalação exigirá uma transferência única; não será iniciada sem confirmação.", color = Muted, fontSize = 12.sp)
-                Text("Estado: perfil selecionado; motor de inferência e instalação ainda não integrados.", color = Color(0xFFE8BD72), fontSize = 11.sp)
-                Text("Nota: o modelo foi treinado sobretudo para inglês. A qualidade em português pode ser fraca. Esta versão não deve ser apresentada como IA funcional até os testes locais serem concluídos.", color = Muted, fontSize = 11.sp)
+                Text("Estado: $downloadStatus", color = if (modelDownloadStarted) Color(0xFFE8BD72) else Color(0xFFE8BD72), fontSize = 11.sp)
+                Button(onClick = { showDownloadConfirm = true }, enabled = !modelDownloadStarted, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Ink)) { Text("DESCARREGAR MODELO (105 MB)") }
+                Text("A transferência pode usar dados móveis. Só começa depois da tua confirmação; o Android mostrará o progresso na notificação de transferência.", color = Muted, fontSize = 11.sp)
+                Text("Nota: o modelo foi treinado sobretudo para inglês. A qualidade em português pode ser fraca. Mesmo depois do download, falta integrar e testar o motor de inferência.", color = Muted, fontSize = 11.sp)
             }
             Column(
                 modifier = Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(20.dp)).padding(18.dp),
