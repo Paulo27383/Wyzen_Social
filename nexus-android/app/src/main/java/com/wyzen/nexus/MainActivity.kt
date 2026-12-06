@@ -38,6 +38,8 @@ import androidx.compose.ui.platform.LocalContext
 import com.wyzen.nexus.core.LocalMemoryStore
 import com.wyzen.nexus.core.MemoryNote
 import com.wyzen.nexus.core.AgentPlanner
+import com.wyzen.nexus.core.DeviceDiagnostics
+import com.wyzen.nexus.core.DeviceDiagnosticsReader
 
 private val Ink = Color(0xFF090D16)
 private val Panel = Color(0xFF151E2E)
@@ -70,6 +72,7 @@ private fun NexusHome() {
     val planner = remember { AgentPlanner() }
     var plan by remember { mutableStateOf(emptyList<com.wyzen.nexus.core.PlanStep>()) }
     var submitted by remember { mutableStateOf("") }
+    var diagnostics by remember { mutableStateOf<DeviceDiagnostics?>(null) }
     val notes: List<MemoryNote> = remember(memoryRevision, memoryEnabled) { memory.list() }
 
     Surface(modifier = Modifier.fillMaxSize(), color = Ink) {
@@ -126,6 +129,26 @@ private fun NexusHome() {
                 modifier = Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(20.dp)).padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                Text("DIAGNÓSTICO DO TELEMÓVEL", color = Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                Text("Verifica os recursos disponíveis antes de escolher e instalar um modelo de IA. Não faz downloads e não envia dados.", color = Muted, fontSize = 11.sp)
+                Button(
+                    onClick = { diagnostics = DeviceDiagnosticsReader.read(context) },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Ink)
+                ) { Text("VERIFICAR COMPATIBILIDADE") }
+                diagnostics?.let { info ->
+                    Text("Android: ${info.androidVersion}", fontWeight = FontWeight.SemiBold)
+                    Text("RAM total: ${info.totalRamMb} MB", color = Muted, fontSize = 13.sp)
+                    Text("RAM disponível neste momento: ${info.availableRamMb} MB", color = Muted, fontSize = 13.sp)
+                    Text("Limite de memória atribuído à aplicação: ${info.appMemoryClassMb} MB", color = Muted, fontSize = 13.sp)
+                    Text("Armazenamento livre: ${info.freeStorageMb} MB", color = Muted, fontSize = 13.sp)
+                    Text("Estes valores ajudam a estimar a compatibilidade; o desempenho real depende também do processador e do modelo.", color = Muted, fontSize = 10.sp)
+                }
+            }
+            Column(
+                modifier = Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(20.dp)).padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 Text("MEMÓRIA LOCAL", color = Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
                 Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -169,7 +192,7 @@ private fun NexusHome() {
                     Button(onClick = { memory.clear(); memoryRevision++ }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF633B49)), modifier = Modifier.fillMaxWidth()) { Text("APAGAR TODAS AS NOTAS") }
                 }
             }
-            Text("WY ZEN NEXUS · ANDROID NATIVO · v0.2.0", color = Muted, fontSize = 9.sp, letterSpacing = 1.sp)
+            Text("WY ZEN NEXUS · ANDROID NATIVO · v0.3.0", color = Muted, fontSize = 9.sp, letterSpacing = 1.sp)
         }
     }
 }
