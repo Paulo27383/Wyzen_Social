@@ -117,13 +117,24 @@ private fun NexusHome() {
                             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Text(step.title, fontWeight = FontWeight.SemiBold)
                                 Text(step.detail, color = Muted, fontSize = 13.sp)
-                                if (step.approval) Text("REQUER CONFIRMAÇÃO HUMANA", color = Color(0xFFE8BD72), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                if (step.requiresApproval) Text("REQUER CONFIRMAÇÃO HUMANA", color = Color(0xFFE8BD72), fontSize = 9.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
                     Spacer(Modifier.height(2.dp))
                     Text("Demonstração local baseada em regras. Ainda não é uma IA generativa e não executa tarefas.", color = Muted, fontSize = 11.sp)
                 }
+            }
+            Column(
+                modifier = Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(20.dp)).padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text("MODELO LOCAL PREPARADO", color = Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                Text(LocalModelProfile.displayName, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                Text("Ficheiro: ${LocalModelProfile.fileName}", color = Muted, fontSize = 11.sp)
+                Text("Tamanho aproximado: ${LocalModelProfile.sizeLabel}. A instalação exigirá uma transferência única; não será iniciada sem confirmação.", color = Muted, fontSize = 12.sp)
+                Text("Estado: perfil selecionado; motor de inferência e instalação ainda não integrados.", color = Color(0xFFE8BD72), fontSize = 11.sp)
+                Text("Nota: o modelo foi treinado sobretudo para inglês. A qualidade em português pode ser fraca. Esta versão não deve ser apresentada como IA funcional até os testes locais serem concluídos.", color = Muted, fontSize = 11.sp)
             }
             Column(
                 modifier = Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(20.dp)).padding(18.dp),
