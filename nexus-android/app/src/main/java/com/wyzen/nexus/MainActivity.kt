@@ -25,6 +25,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +40,10 @@ import androidx.compose.ui.platform.LocalContext
 import com.wyzen.nexus.core.LocalMemoryStore
 import com.wyzen.nexus.core.LocalModelProfile
 import com.wyzen.nexus.core.LocalModelDownloader
+import android.app.DownloadManager
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import com.wyzen.nexus.core.MemoryNote
 import com.wyzen.nexus.core.AgentPlanner
 import com.wyzen.nexus.core.DeviceDiagnostics
@@ -78,6 +83,8 @@ private fun NexusHome() {
     var diagnostics by remember { mutableStateOf<DeviceDiagnostics?>(null) }
     var showDownloadConfirm by remember { mutableStateOf(false) }
     var modelDownloadStarted by remember { mutableStateOf(false) }
+    var downloadId by remember { mutableStateOf<Long?>(null) }
+    var modelVerified by remember { mutableStateOf(false) }
     var downloadStatus by remember { mutableStateOf("Modelo ainda não descarregado.") }
     val notes: List<MemoryNote> = remember(memoryRevision, memoryEnabled) { memory.list() }
 
@@ -90,7 +97,7 @@ private fun NexusHome() {
                 Button(onClick = {
                     showDownloadConfirm = false
                     try {
-                        LocalModelDownloader.enqueue(context.applicationContext)
+                        downloadId = LocalModelDownloader.enqueue(context.applicationContext)
                         modelDownloadStarted = true
                         downloadStatus = "Transferência iniciada. Acompanha a notificação do Android."
                     } catch (error: Exception) {
@@ -102,6 +109,35 @@ private fun NexusHome() {
         )
     }
 
+    LaunchedEffect(downloadId) {
+        val id = downloadId ?: return@LaunchedEffect
+        while (true) {
+            val state = withContext(Dispatchers.IO) { LocalModelDownloader.query(context, id) }
+            if (state == null) {
+                downloadStatus = "Não foi possível consultar a transferência."
+                downloadId = null
+                break
+            }
+            when (state.status) {
+                DownloadManager.STATUS_PENDING -> downloadStatus = "A aguardar rede."
+                DownloadManager.STATUS_RUNNING -> downloadStatus = "A descarregar. Acompanha também a notificação do Android."
+                DownloadManager.STATUS_PAUSED -> downloadStatus = "Transferência pausada; verifica a ligação de dados."
+                DownloadManager.STATUS_SUCCESSFUL -> {
+                    val valid = withContext(Dispatchers.IO) { LocalModelDownloader.verifyDownloadedFile(context) }
+                    modelVerified = valid
+                    downloadStatus = if (valid) "Transferido e verificado por SHA-256. Falta instalar o motor de IA." else "Ficheiro inválido; foi apagado após a verificação."
+                    downloadId = null
+                    break
+                }
+                DownloadManager.STATUS_FAILED -> {
+                    downloadStatus = "Falha na transferência. Podes voltar a tentar depois de reiniciar a aplicação."
+                    downloadId = null
+                    break
+                }
+            }
+            delay(1200)
+        }
+    }
     Surface(modifier = Modifier.fillMaxSize(), color = Ink) {
         Column(
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 30.dp),
@@ -160,7 +196,7 @@ private fun NexusHome() {
                 Text(LocalModelProfile.displayName, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                 Text("Ficheiro: ${LocalModelProfile.fileName}", color = Muted, fontSize = 11.sp)
                 Text("Tamanho aproximado: ${LocalModelProfile.sizeLabel}. A instalação exigirá uma transferência única; não será iniciada sem confirmação.", color = Muted, fontSize = 12.sp)
-                Text("Estado: $downloadStatus", color = if (modelDownloadStarted) Color(0xFFE8BD72) else Color(0xFFE8BD72), fontSize = 11.sp)
+                Text("Estado: $downloadStatus", color = if (modelVerified) Color(0xFF82D9A0) else Color(0xFFE8BD72), fontSize = 11.sp)
                 Button(onClick = { showDownloadConfirm = true }, enabled = !modelDownloadStarted, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Ink)) { Text("DESCARREGAR MODELO (105 MB)") }
                 Text("A transferência pode usar dados móveis. Só começa depois da tua confirmação; o Android mostrará o progresso na notificação de transferência.", color = Muted, fontSize = 11.sp)
                 Text("Nota: o modelo foi treinado sobretudo para inglês. A qualidade em português pode ser fraca. Mesmo depois do download, falta integrar e testar o motor de inferência.", color = Muted, fontSize = 11.sp)
