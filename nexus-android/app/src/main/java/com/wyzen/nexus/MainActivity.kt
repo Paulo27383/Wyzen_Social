@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
 import com.wyzen.nexus.core.LocalMemoryStore
+import com.wyzen.nexus.core.LocalModelProfile
 import com.wyzen.nexus.core.MemoryNote
 import com.wyzen.nexus.core.AgentPlanner
 import com.wyzen.nexus.core.DeviceDiagnostics
