@@ -11,9 +11,18 @@ Aplicação Android nativa em Kotlin, Jetpack Compose e Gradle. Sem Expo, React 
 ## Compilar
 Na pasta `nexus-android`:
 ```bash
-gradle assembleDebug
+gradle --no-daemon assembleDebug
 ```
-O APK de debug deverá ser criado em `app/build/outputs/apk/debug/app-debug.apk`.
+O APK deverá ser criado em `app/build/outputs/apk/debug/app-debug.apk`.
 
-## Estado real
-A versão 0.1.0 contém uma interface nativa e um planeador determinístico local. Não inclui ainda modelo generativo, memória persistente, agentes executores, conectividade backend, nem build verificado. O próximo marco é adicionar testes e validar a compilação em CI antes de integrar um modelo no dispositivo.
+## Testes
+```bash
+gradle --no-daemon testDebugUnitTest
+```
+
+## Estado real — versão de desenvolvimento 0.2.0
+- Interface Android nativa e planeador determinístico local.
+- Memória local opt-in, com adicionar, editar, apagar notas e desligar apagando tudo.
+- Memória armazenada em SharedPreferences privadas da aplicação; esta implementação não cifra as notas contra um dispositivo comprometido e não deve guardar segredos.
+- Testes unitários do planeador adicionados.
+- Não inclui ainda modelo generativo, agentes executores, sincronização remota ou APK validado.
