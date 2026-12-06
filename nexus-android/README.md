@@ -1,4 +1,4 @@
-# Wyzen Nexus — Android nativo
+# WYZEN NEXUS — Android nativo
 
 Aplicação Android nativa em Kotlin, Jetpack Compose e Gradle. Sem Expo, React Native ou Metro.
 
@@ -20,9 +20,11 @@ O APK deverá ser criado em `app/build/outputs/apk/debug/app-debug.apk`.
 gradle --no-daemon testDebugUnitTest
 ```
 
-## Estado real — versão de desenvolvimento 0.2.0
+## Estado real — versão de desenvolvimento 0.3.1
 - Interface Android nativa e planeador determinístico local.
 - Memória local opt-in, com adicionar, editar, apagar notas e desligar apagando tudo.
-- Memória armazenada em SharedPreferences privadas da aplicação; esta implementação não cifra as notas contra um dispositivo comprometido e não deve guardar segredos.
-- Testes unitários do planeador adicionados.
-- Não inclui ainda modelo generativo, agentes executores, sincronização remota ou APK validado.
+- Diagnóstico de RAM, memória disponível e armazenamento livre.
+- Perfil experimental selecionado: SmolLM2-135M-Instruct Q4_K_M (cerca de 105 MB).
+- A interface identifica claramente que o modelo ainda não está instalado e que não existe runtime de inferência integrado.
+- Ainda não inclui IA generativa funcional, agentes executores, sincronização remota ou APK de release validado.
+- A memória local fica em SharedPreferences privadas; não cifra as notas contra um dispositivo comprometido e não deve guardar segredos.
