@@ -1,0 +1,48 @@
+name: WYZEN KILLER - Godot validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Godot 4.3
+        uses: chickensoft-games/setup-godot@v1
+        with:
+          version: 4.3.0
+          use-dotnet: false
+      - name: Validate required project files
+        run: |
+          test -f project.godot
+          test -f scenes/main.tscn
+          test -f scripts/main.gd
+          test -f data/campaign_levels.json
+      - name: Validate campaign data
+        run: |
+          python3 - <<'PY'
+          import json
+          with open("data/campaign_levels.json", encoding="utf-8") as f:
+              d = json.load(f)
+          assert len(d["sections"]) == 3
+          assert len(d["levels"]) == 20
+          assert [x["id"] for x in d["levels"]] == list(range(1, 21))
+          assert [x["id"] for x in d["levels"] if x["boss"]] == [7, 14, 20]
+          print("Campaign JSON: OK")
+          PY
+      - name: Import and parse project
+        run: |
+          set -o pipefail
+          godot --headless --editor --path . --quit 2>&1 | tee /tmp/godot-import.log
+          if grep -E "SCRIPT ERROR|ERROR: Failed to load script|Parse Error" /tmp/godot-import.log; then
+            echo "Godot reported script parse/load errors."
+            exit 1
+          fi
+      - name: Run gameplay logic tests
+        run: godot --headless --path . --script tests/test_campaign.gd
