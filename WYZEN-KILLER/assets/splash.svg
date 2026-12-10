@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+<rect width="1280" height="720" fill="#142638"/>
+<path d="M0 570h1280v150H0z" fill="#1d343d"/>
+<path d="M100 570V340h160v230M310 570V260h190v310M550 570V380h150v190M760 570V300h180v270M990 570V360h150v210" fill="#29465a" stroke="#6c8b9a" stroke-width="5"/>
+<g fill="#e6bd72"><rect x="135" y="380" width="30" height="38"/><rect x="200" y="380" width="30" height="38"/><rect x="350" y="310" width="35" height="42"/><rect x="425" y="310" width="35" height="42"/><rect x="800" y="350" width="35" height="42"/><rect x="875" y="350" width="35" height="42"/></g>
+<text x="640" y="170" text-anchor="middle" font-family="Arial" font-size="72" font-weight="bold" fill="#f4d28c">WYZEN KILLER</text>
+<text x="640" y="225" text-anchor="middle" font-family="Arial" font-size="26" fill="#d1e0e7">AÇÃO • SOBREVIVÊNCIA • COOPERAÇÃO</text>
+</svg>
