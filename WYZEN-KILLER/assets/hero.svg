@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 256 256">
+<defs>
+ <linearGradient id="coat" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#39c6e8"/><stop offset=".48" stop-color="#12638c"/><stop offset="1" stop-color="#09283f"/></linearGradient>
+ <linearGradient id="pants" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#243c52"/><stop offset="1" stop-color="#101c2c"/></linearGradient>
+ <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d99a70"/><stop offset="1" stop-color="#92543f"/></linearGradient>
+ <linearGradient id="visor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0ffff"/><stop offset=".35" stop-color="#7deaff"/><stop offset="1" stop-color="#1683b3"/></linearGradient>
+ <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e7f1f4"/><stop offset=".5" stop-color="#718c9d"/><stop offset="1" stop-color="#263c4d"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
+ <filter id="glow"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+<ellipse cx="128" cy="238" rx="67" ry="10" fill="#020b15" opacity=".48" filter="url(#shadow)"/>
+<!-- boots and legs -->
+<path d="M91 157 80 213 101 221 126 178 143 220 166 216 157 158Z" fill="url(#pants)" stroke="#091a2a" stroke-width="6" stroke-linejoin="round"/>
+<path d="m80 207-19 19 5 12 45 1 7-10-17-15Z" fill="url(#metal)" stroke="#122a3d" stroke-width="5" stroke-linejoin="round"/>
+<path d="m143 214 10 18 42-2 5-11-28-15-17 6Z" fill="url(#metal)" stroke="#122a3d" stroke-width="5" stroke-linejoin="round"/>
+<path d="m90 178 28 4-8 20-26-5m58-19 25 1 5 20-27 4" fill="none" stroke="#4c7890" stroke-width="5"/>
+<!-- torso armor -->
+<path d="M79 91Q128 72 177 92l12 77q-61 35-122 0Z" fill="url(#coat)" stroke="#0b263c" stroke-width="7" stroke-linejoin="round"/>
+<path d="m91 106 37 12 37-12-8 47q-29 17-58 0Z" fill="#0c3552" stroke="#5ddcf2" stroke-width="3"/>
+<path d="M105 126h46v12h-46z" fill="#d7f8fc" opacity=".9"/>
+<path d="M113 129h30" stroke="#1684a9" stroke-width="4"/>
+<path d="m82 103-25 43 15 12 29-34m73-21 29 31-12 17-34-25" fill="url(#coat)" stroke="#0b263c" stroke-width="7" stroke-linejoin="round"/>
+<path d="m66 143-12 14 13 10 13-15m103-7 15 13-11 13-16-13" fill="url(#skin)" stroke="#633d36" stroke-width="4"/>
+<!-- head, hair and face -->
+<path d="M91 45Q96 12 132 15q37 0 43 34l-8 44q-37 27-72 0Z" fill="#101b2a" stroke="#071421" stroke-width="6"/>
+<path d="M100 52Q128 33 157 52l-3 42q-26 19-51 0Z" fill="url(#skin)"/>
+<path d="M91 51Q91 23 121 17q36-9 55 20l-6 22q-12-18-29-17-24 1-43 19Z" fill="#101a28"/>
+<path d="M94 57q34-21 68 0l-4 18q-30 14-60 0Z" fill="#0a263d" stroke="#0b1727" stroke-width="4"/>
+<path d="M101 61h54l-4 9h-46Z" fill="url(#visor)" stroke="#b7faff" stroke-width="2"/>
+<path d="m108 64 15 0m10 0 13 0" stroke="#fff" stroke-width="3" opacity=".9"/>
+<path d="M118 86q11 6 22 0" fill="none" stroke="#633b35" stroke-width="3" stroke-linecap="round"/>
+<!-- shoulder armor and insignia -->
+<path d="m76 91 20-10 14 17-16 18-22-8Zm104 0-20-10-14 17 16 18 22-8Z" fill="#1a89b3" stroke="#a6f3ff" stroke-width="3"/>
+<path d="m120 154 8-8 8 8-8 10Z" fill="#ffe27b" stroke="#fff4c2" stroke-width="2"/>
+<!-- compact futuristic sidearm -->
+<path d="m183 131 36-13 8 10-31 22-18-4Z" fill="#243e51" stroke="#091a29" stroke-width="5" stroke-linejoin="round"/>
+<path d="m215 119 21-8 5 8-18 13Z" fill="url(#metal)" stroke="#10283b" stroke-width="3"/>
+<path d="m188 144-8 22 12 5 13-23Z" fill="#13283a" stroke="#091a29" stroke-width="4"/>
+<path d="m199 132 16-8" stroke="#8cefff" stroke-width="3"/>
+<!-- cyan energy details -->
+<path d="M72 176h25m62 0h24" stroke="#70eaff" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+<path d="M128 103v12" stroke="#d6fbff" stroke-width="3"/>
+<circle cx="128" cy="128" r="112" fill="none" stroke="#39c8ed" stroke-width="2" opacity=".24"/>
+</svg>
