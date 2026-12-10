@@ -1,0 +1,30 @@
+{
+  "campaign": "WYZEN KILLER",
+  "sections": [
+    {"name":"SOBREVIVÊNCIA","levels":[1,2,3,4,5,6,7]},
+    {"name":"GUERRA","levels":[8,9,10,11,12,13,14]},
+    {"name":"DESTRUIÇÃO","levels":[15,16,17,18,19,20]}
+  ],
+  "levels": [
+    {"id":1,"name":"Despertar na Cidade","biome":"rua_litoranea","mission":"Alcança o abrigo e elimina a patrulha.","objective":"Derrota 3 inimigos","enemies":3,"boss":false,"trap":"spikes"},
+    {"id":2,"name":"Beco Vermelho","biome":"mercado","mission":"Abre caminho pelo mercado abandonado.","objective":"Derrota 4 inimigos","enemies":4,"boss":false,"trap":"proximity_mine"},
+    {"id":3,"name":"Telhados de Luanda","biome":"telhados","mission":"Atravessa os telhados sem cair nas zonas perigosas.","objective":"Derrota 5 inimigos","enemies":5,"boss":false,"trap":"collapsing_platform"},
+    {"id":4,"name":"Terminal Perdido","biome":"terminal","mission":"Desativa a defesa do terminal.","objective":"Derrota 6 inimigos","enemies":6,"boss":false,"trap":"laser"},
+    {"id":5,"name":"Armazém de Aço","biome":"armazem","mission":"Limpa o armazém e encontra o caminho de saída.","objective":"Derrota 7 inimigos","enemies":7,"boss":false,"trap":"explosive_barrel"},
+    {"id":6,"name":"Ponte de Fogo","biome":"ponte","mission":"Sobrevive à travessia da ponte.","objective":"Derrota 8 inimigos","enemies":8,"boss":false,"trap":"turret"},
+    {"id":7,"name":"Guardião da Sobrevivência","biome":"fortaleza","mission":"Derrota o primeiro guardião.","objective":"Derrota o chefe","enemies":5,"boss":true,"trap":"mixed"},
+    {"id":8,"name":"Zona de Guerra","biome":"industrial","mission":"Rompe a linha defensiva.","objective":"Derrota 9 inimigos","enemies":9,"boss":false,"trap":"turret"},
+    {"id":9,"name":"Distrito Industrial","biome":"fabrica","mission":"Atravessa a fábrica em funcionamento.","objective":"Derrota 10 inimigos","enemies":10,"boss":false,"trap":"laser"},
+    {"id":10,"name":"Comboio Fantasma","biome":"comboio","mission":"Abre caminho pelo comboio abandonado.","objective":"Derrota 11 inimigos","enemies":11,"boss":false,"trap":"explosive_barrel"},
+    {"id":11,"name":"Cais Sombrio","biome":"porto","mission":"Controla o cais e alcança o armazém.","objective":"Derrota 12 inimigos","enemies":12,"boss":false,"trap":"proximity_mine"},
+    {"id":12,"name":"Refinaria","biome":"refinaria","mission":"Escapa da refinaria sob pressão.","objective":"Derrota 13 inimigos","enemies":13,"boss":false,"trap":"spikes"},
+    {"id":13,"name":"Muralha de Ferro","biome":"muralha","mission":"Rompe a última muralha inimiga.","objective":"Derrota 14 inimigos","enemies":14,"boss":false,"trap":"mixed"},
+    {"id":14,"name":"Comandante de Guerra","biome":"bunker","mission":"Derrota o comandante da segunda secção.","objective":"Derrota o chefe","enemies":8,"boss":true,"trap":"mixed"},
+    {"id":15,"name":"Cidade em Colapso","biome":"ruinas","mission":"Atravessa as ruínas instáveis.","objective":"Derrota 15 inimigos","enemies":15,"boss":false,"trap":"collapsing_platform"},
+    {"id":16,"name":"Tempestade Elétrica","biome":"central_eletrica","mission":"Desativa a zona elétrica e sobrevive.","objective":"Derrota 16 inimigos","enemies":16,"boss":false,"trap":"laser"},
+    {"id":17,"name":"Último Refúgio","biome":"abrigo","mission":"Protege a passagem do último refúgio.","objective":"Derrota 17 inimigos","enemies":17,"boss":false,"trap":"turret"},
+    {"id":18,"name":"Vale da Destruição","biome":"vale","mission":"Cruza o vale minado.","objective":"Derrota 18 inimigos","enemies":18,"boss":false,"trap":"proximity_mine"},
+    {"id":19,"name":"Portões do Fim","biome":"portoes","mission":"Abre os portões da fortaleza final.","objective":"Derrota 19 inimigos","enemies":19,"boss":false,"trap":"mixed"},
+    {"id":20,"name":"O Último Inimigo","biome":"fortaleza_final","mission":"Derrota o chefe final e conclui a campanha.","objective":"Derrota o chefe final","enemies":10,"boss":true,"trap":"mixed"}
+  ]
+}
