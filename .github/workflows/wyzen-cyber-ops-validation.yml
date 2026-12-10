@@ -1,0 +1,41 @@
+name: WYZEN CYBER OPS - Godot validation
+on:
+  push:
+    branches: [cyber-ops-enterprise]
+    paths:
+      - "WYZEN-KILLER/**"
+      - ".github/workflows/wyzen-cyber-ops-validation.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "WYZEN-KILLER/**"
+      - ".github/workflows/wyzen-cyber-ops-validation.yml"
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: WYZEN-KILLER
+    steps:
+      - uses: actions/checkout@v4
+      - uses: chickensoft-games/setup-godot@v1
+        with:
+          version: 4.3.0
+          use-dotnet: false
+      - name: Verify Cyber Ops files
+        run: |
+          test -f scripts/cyber_ops_engine.gd
+          test -f scripts/cyber_ops_ui.gd
+          test -f scenes/cyber_ops.tscn
+          grep -q 'res://scenes/cyber_ops.tscn' scripts/main.gd
+      - name: Parse and import Godot project
+        run: |
+          set -o pipefail
+          godot --headless --editor --path . --quit 2>&1 | tee /tmp/wyzen-cyber-ops-godot.log
+          if grep -E "SCRIPT ERROR|ERROR: Failed to load script|Parse Error" /tmp/wyzen-cyber-ops-godot.log; then
+            echo "Godot reported script parse/load errors."
+            exit 1
+          fi
+      - name: Run existing campaign tests
+        run: godot --headless --path . --script tests/test_campaign.gd
