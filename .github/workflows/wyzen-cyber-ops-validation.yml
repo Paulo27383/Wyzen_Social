@@ -39,3 +39,8 @@ jobs:
           fi
       - name: Run existing campaign tests
         run: godot --headless --path . --script tests/test_campaign.gd
+      - name: Validate desktop agent
+        run: |
+          python3 -m py_compile desktop-agent/wyzen_cyber_agent.py
+          python3 desktop-agent/wyzen_cyber_agent.py inventory > /tmp/wyzen-agent-inventory.json
+          python3 -m json.tool /tmp/wyzen-agent-inventory.json > /dev/null
