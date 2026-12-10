@@ -82,7 +82,7 @@ workflows:
               "architectures/arm64-v8a=true",
               "architectures/armeabi-v7a=false",
               "screen/immersive_mode=true",
-              "permissions/internet=false",
+              "permissions/internet=true",
               "keystore/release=" + json.dumps(key_path),
               "keystore/release_user=" + json.dumps(alias),
               "keystore/release_password=" + json.dumps(password),
