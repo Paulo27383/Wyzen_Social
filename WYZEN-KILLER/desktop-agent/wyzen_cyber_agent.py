@@ -159,7 +159,14 @@ def _is_allowed_bind(address: str) -> bool:
         return False
     if ip.is_loopback:
         return True
-    return ip.is_private or ip in ipaddress.ip_network("100.64.0.0/10")
+    if isinstance(ip, ipaddress.IPv4Address):
+        return (
+            ip in ipaddress.ip_network("10.0.0.0/8")
+            or ip in ipaddress.ip_network("172.16.0.0/12")
+            or ip in ipaddress.ip_network("192.168.0.0/16")
+            or ip in ipaddress.ip_network("100.64.0.0/10")
+        )
+    return ip in ipaddress.ip_network("fc00::/7")
 
 def serve(args):
     token = os.environ.get("WYZEN_CYBER_TOKEN", "")
