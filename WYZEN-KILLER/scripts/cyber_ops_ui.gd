@@ -12,6 +12,9 @@ var remote_endpoint: LineEdit
 var remote_token: LineEdit
 var remote_ca: TextEdit
 var remote_file_path: LineEdit
+var mobile_endpoint: LineEdit
+var mobile_token: LineEdit
+var mobile_certificate: TextEdit
 func _ready() -> void:
 	add_child(remote)
 	remote.completed.connect(_on_remote_completed)
@@ -107,7 +110,23 @@ func _build_interface() -> void:
 	clear_remote_button.text = "DESLIGAR / LIMPAR SESSÃO"
 	clear_remote_button.pressed.connect(_clear_remote_session)
 	remote_card.add_child(clear_remote_button)
-	var report_card := _card(grid, "05  EVIDÊNCIAS E RELATÓRIOS", "Guarda o resultado da última operação em JSON no armazenamento da aplicação.")
+	var mobile_card := _card(grid, "05  ANDROID ↔ ANDROID", "Consulta autorizada e somente de leitura de outro telemóvel com WYZEN MOBILE AGENT ativo na mesma rede privada ou VPN.")
+	mobile_endpoint = LineEdit.new()
+	mobile_endpoint.placeholder_text = "https://IP-PRIVADO-DO-OUTRO-TELEMOVEL:8766"
+	mobile_card.add_child(mobile_endpoint)
+	mobile_token = LineEdit.new()
+	mobile_token.secret = true
+	mobile_token.placeholder_text = "Token do telemóvel de destino"
+	mobile_card.add_child(mobile_token)
+	mobile_certificate = TextEdit.new()
+	mobile_certificate.custom_minimum_size.y = 90
+	mobile_certificate.placeholder_text = "Certificado público copiado do WYZEN MOBILE AGENT"
+	mobile_card.add_child(mobile_certificate)
+	var mobile_button := Button.new()
+	mobile_button.text = "CONSULTAR OUTRO TELEMÓVEL"
+	mobile_button.pressed.connect(_request_mobile_inventory)
+	mobile_card.add_child(mobile_button)
+	var report_card := _card(grid, "06  EVIDÊNCIAS E RELATÓRIOS", "Guarda o resultado da última operação em JSON no armazenamento da aplicação.")
 	var report_button := Button.new()
 	report_button.text = "GUARDAR RELATÓRIO"
 	report_button.pressed.connect(_save_report)
@@ -162,6 +181,10 @@ func _scan_host() -> void: _finish(engine.scan_private_host(target_input.text, a
 func _request_remote_inventory() -> void:
 	_show("A validar endpoint, token e certificado...")
 	remote.request_inventory(remote_endpoint.text, remote_token.text, remote_ca.text)
+
+func _request_mobile_inventory() -> void:
+	_show("A validar certificado e consultar o Android autorizado...")
+	remote.request_mobile_inventory(mobile_endpoint.text, mobile_token.text, mobile_certificate.text)
 
 func _request_remote_file_hash() -> void:
 	_show("A calcular SHA-256 no computador autorizado...")
