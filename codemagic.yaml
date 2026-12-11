@@ -24,7 +24,7 @@ workflows:
           if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER="/usr/local/share/android-sdk/cmdline-tools/latest/bin/sdkmanager"; fi
           test -x "$SDKMANAGER"
           yes | "$SDKMANAGER" --sdk_root="$ANDROID_SDK_ROOT" --licenses >/dev/null || true
-          "$SDKMANAGER" --sdk_root="$ANDROID_SDK_ROOT" "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;23.2.8568313"
+          "$SDKMANAGER" --sdk_root="$ANDROID_SDK_ROOT" "platform-tools" "platforms;android-34" "platforms;android-35" "build-tools;34.0.0" "build-tools;35.0.0" "ndk;23.2.8568313"
           echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> "$CM_ENV"
       - name: Install Godot 4.3 and Android export templates
         script: |
@@ -90,9 +90,18 @@ workflows:
       - name: Build WYZEN MOBILE AGENT Android Release APK
         script: |
           set -euo pipefail
+          if ! command -v gradle >/dev/null 2>&1; then
+            cd "$CM_BUILD_DIR/.godot-download"
+            curl -fL --retry 3 -o gradle.zip "https://services.gradle.org/distributions/gradle-8.7-bin.zip"
+            unzip -q -o gradle.zip
+            GRADLE="$CM_BUILD_DIR/.godot-download/gradle-8.7/bin/gradle"
+          else
+            GRADLE="$(command -v gradle)"
+          fi
           cd "$CM_BUILD_DIR/WYZEN-MOBILE-REMOTE"
-          gradle --no-daemon assembleRelease
-          APK="app/build/outputs/apk/release/app-release-unsigned.apk"
+          "$GRADLE" --no-daemon assembleRelease
+          APK="app/build/outputs/apk/release/app-release.apk"
+          if [ ! -s "$APK" ]; then APK="app/build/outputs/apk/release/app-release-unsigned.apk"; fi
           test -s "$APK"
           mkdir -p "$CM_BUILD_DIR/WYZEN-MOBILE-REMOTE/build"
           cp "$APK" "$CM_BUILD_DIR/WYZEN-MOBILE-REMOTE/build/WYZEN-MOBILE-AGENT-Release.apk"
