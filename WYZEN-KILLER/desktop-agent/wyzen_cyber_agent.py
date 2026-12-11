@@ -107,11 +107,11 @@ class AgentHandler(BaseHTTPRequestHandler):
             }
             audit_path = root / "agent-audit.jsonl"
             with audit_path.open("a", encoding="utf-8") as stream:
-                stream.write(json.dumps(record, ensure_ascii=False) + "\\n")
+                stream.write(json.dumps(record, ensure_ascii=False) + "\n")
             if os.name != "nt":
                 os.chmod(audit_path, 0o600)
         except OSError as exc:
-            sys.stderr.write("[agent] audit log failure: " + str(exc) + "\\n")
+            sys.stderr.write("[agent] audit log failure: " + str(exc) + "\n")
 
     def _authorized(self):
         supplied = self.headers.get("Authorization", "")
