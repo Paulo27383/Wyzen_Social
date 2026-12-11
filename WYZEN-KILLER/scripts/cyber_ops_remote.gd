@@ -10,6 +10,7 @@ var _busy := false
 func _ready() -> void:
 	http = HTTPRequest.new()
 	http.timeout = 12.0
+	http.max_redirects = 0
 	add_child(http)
 	http.request_completed.connect(_on_request_completed)
 
@@ -48,8 +49,6 @@ func clear_session() -> void:
 	if http != null and _busy:
 		http.cancel_request()
 	_busy = false
-	if http != null:
-		http.set_tls_options(null)
 
 func _on_request_completed(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	_busy = false
@@ -69,7 +68,15 @@ func _on_request_completed(result: int, response_code: int, _headers: PackedStri
 func _is_allowed_endpoint(value: String) -> bool:
 	if not value.begins_with("https://") or "@" in value or " " in value:
 		return false
-	var authority := value.trim_prefix("https://").split("/", false)[0].split(":", false)[0].to_lower()
+	var authority := value.trim_prefix("https://")
+	if authority.contains("/") or authority.contains("?") or authority.contains("#") or authority.is_empty():
+		return false
+	if authority.contains(":"):
+		var host_port := authority.split(":")
+		if host_port.size() != 2 or not host_port[1].is_valid_int() or int(host_port[1]) < 1 or int(host_port[1]) > 65535:
+			return false
+		authority = host_port[0]
+	authority = authority.to_lower()
 	if authority.ends_with(".ts.net"):
 		return true
 	var parts := authority.split(".")
