@@ -2,6 +2,7 @@
 """WYZEN CYBER OPS desktop agent: read-only local inventory and authenticated TLS API."""
 import argparse
 import hashlib
+import ipaddress
 import hmac
 import json
 import os
@@ -151,12 +152,25 @@ class AgentHandler(BaseHTTPRequestHandler):
             self._audit(route, "request_rejected")
             return self._send(400, {"ok": False, "error": str(exc)})
 
+def _is_allowed_bind(address: str) -> bool:
+    try:
+        ip = ipaddress.ip_address(address)
+    except ValueError:
+        return False
+    if ip.is_loopback:
+        return True
+    return ip.is_private or ip in ipaddress.ip_network("100.64.0.0/10")
+
 def serve(args):
     token = os.environ.get("WYZEN_CYBER_TOKEN", "")
     if len(token) < 32:
         raise ValueError("Set WYZEN_CYBER_TOKEN to a random secret of at least 32 characters.")
-    if args.bind not in ("127.0.0.1", "::1") and not args.acknowledge_lan:
+    if not _is_allowed_bind(args.bind):
+        raise ValueError("Bind address must be loopback, RFC1918/ULA private, or an owner VPN address in 100.64.0.0/10.")
+    if not ipaddress.ip_address(args.bind).is_loopback and not args.acknowledge_lan:
         raise ValueError("Non-loopback binding requires --acknowledge-lan and a trusted private network.")
+    if args.port < 1024 or args.port > 65535:
+        raise ValueError("Use an unprivileged TCP port from 1024 to 65535.")
     if not Path(args.cert).is_file() or not Path(args.key).is_file():
         raise ValueError("TLS certificate and private key files must exist.")
     server = ThreadingHTTPServer((args.bind, args.port), AgentHandler)
