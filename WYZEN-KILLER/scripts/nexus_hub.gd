@@ -28,6 +28,7 @@ func _build_ui() -> void:
 	root.add_theme_constant_override("separation", 16)
 	add_child(root)
 	var header := VBoxContainer.new()
+	header.name = "Header"
 	header.add_theme_constant_override("separation", 4)
 	root.add_child(header)
 	var brand := Label.new()
