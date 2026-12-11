@@ -19,6 +19,17 @@ Aplicação Android independente para diagnóstico USB offline. O telefone contr
 - Não remove PIN, padrão, senha, FRP ou Activation Lock; não tenta contornar segurança nem extrair dados protegidos.
 - Reposição de fábrica pode apagar dados e não remove necessariamente a proteção de conta.
 
+## Procedimento de ligação
+1. Instala e abre WYZEN DEVICE RECOVERY USB LINK no Android controlador.
+2. Confirma que o controlador suporta USB Host/OTG.
+3. Método A — USB-C para USB-C: usa um cabo USB-C com fios de dados. O controlador precisa negociar o papel USB Host; se os dois telefones assumirem Device ou a negociação falhar, não haverá enumeração.
+4. Método B — OTG: liga um adaptador USB-C OTG ao controlador e depois usa um cabo USB de dados compatível com o telefone de destino.
+5. Liga o telefone de destino, aguarda a enumeração e toca em DETECTAR / ATUALIZAR LIGAÇÃO.
+6. Se aparecer um dispositivo, consulta VID/PID e descritores. Se não aparecer, experimenta outro cabo de dados/adaptador e confirma suporte Host.
+7. Usa PARTILHAR RELATÓRIO para guardar ou enviar o diagnóstico.
+
+A aplicação não consegue forçar o papel USB Host/Device, acordar todas as portas USB, ativar depuração USB remotamente nem aceitar diálogos no ecrã bloqueado.
+
 ## Testes necessários em hardware
 1. Controlador Android com USB Host/OTG confirmado.
 2. Cabo USB-C–USB-C de dados, não apenas de carga.
