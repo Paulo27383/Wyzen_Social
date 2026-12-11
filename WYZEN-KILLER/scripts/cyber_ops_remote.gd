@@ -24,7 +24,7 @@ func request_file_hash(endpoint: String, bearer_token: String, ca_pem: String, f
 	if file_path.strip_edges().is_empty():
 		completed.emit({"ok": false, "error": "Indica o caminho do ficheiro dentro da pasta autorizada no computador."})
 		return
-	_request(endpoint, bearer_token, ca_pem, "/v1/file-hash", JSON.stringify({"path": file_path.strip_edges()}))
+	_request(endpoint, bearer_token, ca_pem, "/v1/file-hash", JSON.stringify({"path": file_path.strip_edges()}), HTTPClient.METHOD_POST)
 
 func _request(endpoint: String, bearer_token: String, ca_pem: String, route: String, payload: String, method: int) -> void:
 	if _busy:
