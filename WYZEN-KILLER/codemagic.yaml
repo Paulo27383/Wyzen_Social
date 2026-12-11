@@ -17,7 +17,8 @@ workflows:
       - name: Install build tools
         script: |
           set -euo pipefail
-          brew install gradle
+          brew install gradle@8
+          brew link --overwrite gradle@8
           SDKMANAGER="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
           if [ ! -x "$SDKMANAGER" ]; then
             SDKMANAGER="/usr/local/share/android-sdk/cmdline-tools/latest/bin/sdkmanager"
@@ -30,9 +31,10 @@ workflows:
           set -euo pipefail
           cd "$CM_BUILD_DIR"
           mkdir -p .godot-bin
-          curl -fL --retry 3 -o .godot-bin/godot.zip "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip"
+          curl -fL --retry 3 -o .godot-bin/godot.zip "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_macos.universal.zip"
           unzip -q -o .godot-bin/godot.zip -d .godot-bin
-          GODOT_BIN="$(find .godot-bin -type f -name 'Godot_v4.3-stable_linux.x86_64' -print -quit)"
+          GODOT_BIN="$(find .godot-bin -type f -path '*/Godot.app/Contents/MacOS/Godot' -print -quit)"
+          if [ -z "$GODOT_BIN" ]; then GODOT_BIN="$(find .godot-bin -type f -name Godot -perm -111 -print -quit)"; fi
           test -n "$GODOT_BIN"
           chmod +x "$GODOT_BIN"
           "$GODOT_BIN" --headless --editor --path WYZEN-KILLER --import --quit
@@ -41,8 +43,12 @@ workflows:
         script: |
           set -euo pipefail
           cd "$CM_BUILD_DIR"
+          export WY_KEYSTORE_PASSWORD="$(openssl rand -hex 24)"
+          export WY_KEY_ALIAS="wyzen-nexus-release"
           keytool -genkeypair -noprompt -keystore "$CM_BUILD_DIR/wyzen-release.keystore" -storepass "$WY_KEYSTORE_PASSWORD" -alias "$WY_KEY_ALIAS" -keypass "$WY_KEYSTORE_PASSWORD" -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=WYZEN NEXUS, OU=Android, O=WYZEN, L=Luanda, ST=Luanda, C=AO"
           echo "WY_KEYSTORE_PATH=$CM_BUILD_DIR/wyzen-release.keystore" >> "$CM_ENV"
+          echo "WY_KEYSTORE_PASSWORD=$WY_KEYSTORE_PASSWORD" >> "$CM_ENV"
+          echo "WY_KEY_ALIAS=$WY_KEY_ALIAS" >> "$CM_ENV"
       - name: Build one unified Android Release APK
         script: |
           set -euo pipefail
