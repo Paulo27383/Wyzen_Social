@@ -1,58 +1,95 @@
-name: Build Wyzen Android APK
+name: Build WYZEN NEXUS Android Release
 
 on:
   push:
+    branches: [main, cyber-ops-enterprise]
+    paths:
+      - "WYZEN-MOBILE-REMOTE/**"
+      - "WYZEN-KILLER/**"
+      - ".github/workflows/build-android-apk.yml"
+  pull_request:
     branches: [main]
+    paths:
+      - "WYZEN-MOBILE-REMOTE/**"
+      - "WYZEN-KILLER/**"
+      - ".github/workflows/build-android-apk.yml"
   workflow_dispatch:
 
 concurrency:
-  group: wyzen-android-apk
+  group: wyzen-nexus-android-release-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  build:
-    name: Build Release APK with Gradle
+  build-release:
+    name: Build unified WYZEN NEXUS APK
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Set up Java
+      - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: "17"
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
+        uses: android-actions/setup-android@v3
 
-      - name: Install dependencies
-        run: npm install
+      - name: Install Android SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Generate Android launcher PNG
-        run: npx --yes sharp-cli -i assets/icon.svg -o assets/icon.png resize 1024 1024
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
 
-      - name: Generate native Android project
-        run: npx expo prebuild --platform android --non-interactive
+      - name: Set up Godot
+        uses: chickensoft-games/setup-godot@v1
+        with:
+          version: 4.3.0
+          use-dotnet: false
 
-      - name: Build Release APK
-        working-directory: android
+      - name: Import Godot project
+        working-directory: WYZEN-KILLER
+        run: godot --headless --editor --path . --quit
+
+      - name: Prepare temporary CI signing key
+        shell: bash
         run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace assembleRelease
+          set -euo pipefail
+          PASSWORD="$(openssl rand -hex 24)"
+          keytool -genkeypair -noprompt -keystore "$RUNNER_TEMP/wyzen-ci.keystore" \
+            -storepass "$PASSWORD" -keypass "$PASSWORD" -alias wyzen-ci \
+            -keyalg RSA -keysize 2048 -validity 3650 \
+            -dname "CN=WYZEN NEXUS, O=WYZEN, C=AO"
+          {
+            echo "WY_KEYSTORE_PATH=$RUNNER_TEMP/wyzen-ci.keystore"
+            echo "WY_KEYSTORE_PASSWORD=$PASSWORD"
+            echo "WY_KEY_ALIAS=wyzen-ci"
+          } >> "$GITHUB_ENV"
 
-      - name: Upload Release APK
+      - name: Build unified Release APK
+        run: gradle --no-daemon --stacktrace -p WYZEN-MOBILE-REMOTE :app:assembleRelease
+
+      - name: Verify APK and signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="WYZEN-MOBILE-REMOTE/app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+          unzip -l "$APK" | grep -q "assets/project.godot"
+          echo "Verified unified APK: $APK"
+          sha256sum "$APK"
+
+      - name: Upload WYZEN NEXUS Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: WYZEN-Release-APK
-          path: android/app/build/outputs/apk/release/*.apk
+          name: WYZEN-NEXUS-Android-Release
+          path: WYZEN-MOBILE-REMOTE/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30

@@ -1,6 +1,6 @@
 workflows:
-  wyzen-killer-android-release:
-    name: WYZEN KILLER - Android Release
+  wyzen-nexus-android-release:
+    name: WYZEN NEXUS - Unified Android Release
     max_build_duration: 120
     instance_type: mac_mini_m2
     environment:
@@ -10,60 +10,54 @@ workflows:
       events:
         - push
       branch_patterns:
-        - pattern: main
+        - pattern: cyber-ops-enterprise
           include: true
           source: true
     scripts:
-      - name: Prepare Android SDK
+      - name: Install build tools
         script: |
           set -euo pipefail
+          brew install gradle@8
+          brew link --overwrite gradle@8
           SDKMANAGER="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
-          if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER="/usr/local/share/android-sdk/cmdline-tools/latest/bin/sdkmanager"; fi
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="/usr/local/share/android-sdk/cmdline-tools/latest/bin/sdkmanager"
+          fi
           test -x "$SDKMANAGER"
           yes | "$SDKMANAGER" --sdk_root="$ANDROID_SDK_ROOT" --licenses >/dev/null || true
-          "$SDKMANAGER" --sdk_root="$ANDROID_SDK_ROOT" "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;23.2.8568313"
-          echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> "$CM_ENV"
-      - name: Install Godot 4.3 and Android export templates
+          "$SDKMANAGER" --sdk_root="$ANDROID_SDK_ROOT" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - name: Import Godot project resources
         script: |
           set -euo pipefail
-          mkdir -p "$CM_BUILD_DIR/.godot-download" "$HOME/Library/Application Support/Godot/export_templates/4.3.stable"
-          cd "$CM_BUILD_DIR/.godot-download"
-          curl -fL --retry 3 -o godot.zip "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_macos.universal.zip"
-          unzip -q -o godot.zip -d godot-app
-          GODOT_BIN="$(find godot-app -type f -path '*/Godot.app/Contents/MacOS/Godot' -print -quit)"
-          if [ -z "$GODOT_BIN" ]; then GODOT_BIN="$(find godot-app -type f -name Godot -perm -111 -print -quit)"; fi
-          test -n "$GODOT_BIN"; chmod +x "$GODOT_BIN"
-          echo "GODOT_BIN=$GODOT_BIN" >> "$CM_ENV"
-          curl -fL --retry 3 -o templates.tpz "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz"
-          mkdir -p templates; unzip -q -o templates.tpz -d templates
-          cp -R templates/templates/. "$HOME/Library/Application Support/Godot/export_templates/4.3.stable/"
-      - name: Generate temporary Android signing key and export preset
+          cd "$CM_BUILD_DIR"
+          mkdir -p .godot-bin
+          curl -fL --retry 3 -o .godot-bin/godot.zip "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_macos.universal.zip"
+          unzip -q -o .godot-bin/godot.zip -d .godot-bin
+          GODOT_BIN="$(find .godot-bin -type f -path '*/Godot.app/Contents/MacOS/Godot' -print -quit)"
+          if [ -z "$GODOT_BIN" ]; then GODOT_BIN="$(find .godot-bin -type f -name Godot -perm -111 -print -quit)"; fi
+          test -n "$GODOT_BIN"
+          chmod +x "$GODOT_BIN"
+          "$GODOT_BIN" --headless --editor --path WYZEN-KILLER --import --quit
+          "$GODOT_BIN" --headless --path WYZEN-KILLER --quit
+      - name: Configure temporary release signing
         script: |
           set -euo pipefail
-          cd "$CM_BUILD_DIR/WYZEN-KILLER"
-          KEYSTORE_PATH="$CM_BUILD_DIR/wyzen-release.keystore"
-          KEYSTORE_PASSWORD="$(openssl rand -hex 24)"
-          KEY_ALIAS="wyzen-release"
-          keytool -genkeypair -noprompt -keystore "$KEYSTORE_PATH" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" -keypass "$KEYSTORE_PASSWORD" -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=WYZEN KILLER, OU=Personal, O=WYZEN, L=Luanda, ST=Luanda, C=AO"
-          python3 - "$KEYSTORE_PATH" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" <<'PY'
-          import json, sys
-          from pathlib import Path
-          key_path, password, alias = sys.argv[1:]
-          lines = ["[preset.0]", 'name="Android"', 'platform="Android"', "runnable=true", "dedicated_server=false", 'custom_features=""', 'export_filter="all_resources"', 'include_filter=""', 'exclude_filter=""', 'export_path="build/WYZEN-KILLER-Release.apk"', 'encryption_include_filters=""', 'encryption_exclude_filters=""', "encrypt_pck=false", "encrypt_directory=false", "", "[preset.0.options]", 'custom_template/debug=""', 'custom_template/release=""', "gradle_build/use_gradle_build=true", "gradle_build/export_format=0", 'package/unique_name="com.wyzen.killer"', 'package/name="WYZEN KILLER"', "package/signed=true", "architectures/arm64-v8a=true", "architectures/armeabi-v7a=false", "screen/immersive_mode=true", "permissions/internet=false", "keystore/release=" + json.dumps(key_path), "keystore/release_user=" + json.dumps(alias), "keystore/release_password=" + json.dumps(password)]
-          Path("export_presets.cfg").write_text("\n".join(lines) + "\n", encoding="utf-8")
-          PY
-      - name: Import project and run campaign tests
+          cd "$CM_BUILD_DIR"
+          export WY_KEYSTORE_PASSWORD="$(openssl rand -hex 24)"
+          export WY_KEY_ALIAS="wyzen-nexus-release"
+          keytool -genkeypair -noprompt -keystore "$CM_BUILD_DIR/wyzen-release.keystore" -storepass "$WY_KEYSTORE_PASSWORD" -alias "$WY_KEY_ALIAS" -keypass "$WY_KEYSTORE_PASSWORD" -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=WYZEN NEXUS, OU=Android, O=WYZEN, L=Luanda, ST=Luanda, C=AO"
+          echo "WY_KEYSTORE_PATH=$CM_BUILD_DIR/wyzen-release.keystore" >> "$CM_ENV"
+          echo "WY_KEYSTORE_PASSWORD=$WY_KEYSTORE_PASSWORD" >> "$CM_ENV"
+          echo "WY_KEY_ALIAS=$WY_KEY_ALIAS" >> "$CM_ENV"
+      - name: Build one unified Android Release APK
         script: |
           set -euo pipefail
-          cd "$CM_BUILD_DIR/WYZEN-KILLER"
-          "$GODOT_BIN" --headless --editor --path . --quit
-          "$GODOT_BIN" --headless --path . --script tests/test_campaign.gd
-      - name: Export Android Release APK
-        script: |
-          set -euo pipefail
-          cd "$CM_BUILD_DIR/WYZEN-KILLER"
-          mkdir -p build
-          "$GODOT_BIN" --headless --path . --export-release "Android" build/WYZEN-KILLER-Release.apk
-          test -s build/WYZEN-KILLER-Release.apk
+          cd "$CM_BUILD_DIR/WYZEN-MOBILE-REMOTE"
+          gradle --no-daemon clean :app:assembleRelease
+          APK="app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          mkdir -p "$CM_BUILD_DIR/output"
+          cp "$APK" "$CM_BUILD_DIR/output/WYZEN-NEXUS-Release.apk"
     artifacts:
-      - WYZEN-KILLER/build/WYZEN-KILLER-Release.apk
+      - output/WYZEN-NEXUS-Release.apk
+      - WYZEN-MOBILE-REMOTE/app/build/outputs/apk/release/*.apk

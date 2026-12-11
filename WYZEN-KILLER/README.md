@@ -47,5 +47,9 @@ O GitHub Actions valida o JSON da campanha, importa o projeto e executa testes d
 ## Arte do protagonista
 O protagonista usa uma ilustração vetorial original de corpo inteiro, com armadura azul, visor luminoso e arma futurista. Esta arte substitui o desenho provisório anterior; não representa ainda uma reprodução fiel de uma fotografia pessoal.
 
-## APK Android Release
-O workflow `codemagic.yaml` prepara uma exportação Android Release assinada no Codemagic. A chave de assinatura é criada temporariamente durante cada compilação; não é necessário configurar segredos. Liga o repositório GitHub ao Codemagic, seleciona o workflow `wyzen-killer-android-release` e inicia a compilação. O APK gerado fica disponível nos artefactos do build. Como a chave é temporária, uma versão futura poderá exigir desinstalar a versão anterior antes de instalar a nova.
+## APKs Android Release
+O `codemagic.yaml` na raiz do repositório prepara dois APKs Android Release separados no mesmo build:
+- `WYZEN-KILLER-Release.apk` — jogo completo, com a campanha de 20 níveis.
+- `WYZEN-CYBER-OPS-Release.apk` — aplicação autónoma que abre diretamente a consola Cyber Ops.
+
+Liga o repositório GitHub ao Codemagic, usa o ficheiro de configuração `codemagic.yaml` da raiz e inicia o workflow `wyzen-killer-android-release`. Os dois APKs ficam nos artefactos do mesmo build. A chave de assinatura é temporária: cada compilação recebe uma chave diferente, por isso uma versão futura pode exigir desinstalar a anterior antes de instalar a nova. Para atualizações instaláveis por cima da versão anterior, será necessário configurar uma keystore permanente e guardar os segredos no Codemagic.

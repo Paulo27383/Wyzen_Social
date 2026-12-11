@@ -1,0 +1,76 @@
+name: WYZEN NEXUS - Module validation
+
+on:
+  push:
+    branches: [cyber-ops-enterprise]
+    paths:
+      - "WYZEN-KILLER/**"
+      - "WYZEN-MOBILE-REMOTE/**"
+      - ".github/workflows/wyzen-cyber-ops-validation.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "WYZEN-KILLER/**"
+      - "WYZEN-MOBILE-REMOTE/**"
+      - ".github/workflows/wyzen-cyber-ops-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  godot-validation:
+    name: Validate game and Cyber Ops project
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: WYZEN-KILLER
+    steps:
+      - uses: actions/checkout@v4
+      - uses: chickensoft-games/setup-godot@v1
+        with:
+          version: 4.3.0
+          use-dotnet: false
+      - name: Verify required project files
+        run: |
+          test -f project.godot
+          test -f scenes/nexus_hub.tscn
+          test -f scenes/main.tscn
+          test -f scenes/cyber_ops.tscn
+          test -f scripts/cyber_ops_engine.gd
+          test -f tests/test_campaign.gd
+          test -f tests/test_cyber_ops.gd
+      - name: Import and parse Godot project
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --editor --path . --quit 2>&1 | tee /tmp/wyzen-godot-import.log
+          if grep -E "SCRIPT ERROR|ERROR: Failed to load script|Parse Error" /tmp/wyzen-godot-import.log; then
+            exit 1
+          fi
+      - name: Run campaign tests
+        run: godot --headless --path . --script tests/test_campaign.gd
+      - name: Run Cyber Ops smoke test
+        run: godot --headless --path . --script tests/test_cyber_ops.gd
+      - name: Validate desktop agent
+        run: |
+          python3 -m py_compile desktop-agent/wyzen_cyber_agent.py desktop-agent/pcap_analyzer.py desktop-agent/test_pcap_analyzer.py desktop-agent/test_cyber_agent.py
+          python3 -m unittest desktop-agent/test_pcap_analyzer.py desktop-agent/test_cyber_agent.py
+
+  android-compile:
+    name: Compile unified Android Release APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+      - name: Build Android app
+        run: gradle --no-daemon --stacktrace -p WYZEN-MOBILE-REMOTE :app:assembleRelease

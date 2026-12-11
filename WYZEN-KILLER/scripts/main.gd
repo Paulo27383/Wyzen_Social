@@ -522,6 +522,8 @@ func _input(event: InputEvent) -> void:
 			if event.pressed:
 				keys_down["just_" + str(map[event.keycode])] = true
 		if event.pressed and not event.echo:
+			if event.keycode == KEY_C:
+				get_tree().change_scene_to_file("res://scenes/cyber_ops.tscn")
 			if event.keycode == KEY_M and is_instance_valid(multiplayer_menu):
 				multiplayer_menu.visible = not multiplayer_menu.visible
 			if event.keycode == KEY_UP: combos.register_input("UP")
@@ -534,6 +536,9 @@ func _input(event: InputEvent) -> void:
 				_start_level()
 	elif event is InputEventScreenTouch:
 		mobile_controls = true
+		if event.pressed and event.position.x >= 1080 and event.position.y >= 210 and event.position.y <= 260:
+			get_tree().change_scene_to_file("res://scenes/cyber_ops.tscn")
+			return
 		if event.pressed and event.position.x >= 1080 and event.position.y <= 155:
 			multiplayer_menu.visible = not multiplayer_menu.visible
 			return
@@ -692,6 +697,8 @@ func _draw_hud() -> void:
 	draw_string(ThemeDB.fallback_font,Vector2(850,190),"OBJETIVO  %s" % str(level_data.get("objective","Avança")),HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#c4d7e0"))
 	draw_rect(Rect2(1080,110,176,38),Color("#142a3a"))
 	draw_string(ThemeDB.fallback_font,Vector2(1090,136),"M: MULTIJOGADOR",HORIZONTAL_ALIGNMENT_LEFT,160,13,Color("#79d8ff"))
+	draw_rect(Rect2(1080,218,176,34),Color("#142a3a"))
+	draw_string(ThemeDB.fallback_font,Vector2(1090,241),"C: CYBER OPS",HORIZONTAL_ALIGNMENT_LEFT,160,14,Color("#e8bd68"))
 	if local_multiplayer.connected:
 		var p2_health_display: int = remote_health if local_multiplayer.is_host else health
 		var p2_lives_display: int = remote_lives if local_multiplayer.is_host else lives.lives

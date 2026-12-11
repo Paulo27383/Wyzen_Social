@@ -1,11 +1,11 @@
 config_version=5
 
 [application]
-config/name="WYZEN KILLER"
+config/name="WYZEN NEXUS"
 config/icon="res://assets/app_icon.svg"
 boot_splash/image="res://assets/splash.svg"
 boot_splash/fullsize=true
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://scenes/nexus_hub.tscn"
 
 [display]
 window/size/viewport_width=1280
