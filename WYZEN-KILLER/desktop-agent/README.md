@@ -26,7 +26,7 @@ Requests:
 
 Authenticated POST requests require `Authorization: Bearer <token>` and JSON bodies. The file-hash endpoint is disabled outside the configured allowed root when `--allowed-root` is set. The API has no command execution, shell, remote scanning, file download, or configuration mutation endpoint.
 
-**TLS client verification is mandatory.** The Android/Godot client is not yet connected to this API; the certificate must be pinned or chained to a trusted CA before enabling remote pairing in the app. Do not disable certificate verification.
+**TLS client verification is mandatory.** The Android app now has a manual remote-inventory client: enter the HTTPS endpoint, bearer token and public CA certificate (PEM). The token is held only in memory and is not saved. The client trusts the supplied CA and checks the server name; it does not disable TLS validation. Use a certificate whose SAN matches the endpoint hostname or IP. Godot 4.3 HTTPClient does not provide certificate pinning or revocation checking, so verify the CA out-of-band and prefer short-lived certificates.
 
 ## Safety
 - No remote computer is contacted by local inventory.
@@ -37,4 +37,4 @@ Authenticated POST requests require `Authorization: Bearer <token>` and JSON bod
 
 ## Cross-platform startup
 
-Use `start-agent.ps1` (Windows PowerShell) or `start-agent.sh` (Linux/macOS). Both bind to `127.0.0.1` only, require a 32+ character `WYZEN_CYBER_TOKEN`, a trusted TLS certificate/key, and restrict file hashing to an approved directory. `start-agent.bat` is a Windows convenience wrapper. Configure `WYZEN_CYBER_CERT`, `WYZEN_CYBER_KEY`, and `WYZEN_CYBER_ALLOWED_ROOT` as needed. See [REMOTE-ACCESS-ARCHITECTURE.md](../REMOTE-ACCESS-ARCHITECTURE.md) for the local-Wi-Fi and private-VPN design.
+Use `start-agent.ps1` (Windows PowerShell) or `start-agent.sh` (Linux/macOS). Both default to loopback. To permit the phone to connect over your private LAN or VPN, set WYZEN_CYBER_BIND to the computer private/VPN IP and explicitly set WYZEN_CYBER_ACKNOWLEDGE_LAN=1. Never bind to a public interface. The certificate SAN must match the address entered in the app. The launchers require a 32+ character WYZEN_CYBER_TOKEN and restrict file hashing to WyzenCyberEvidence by default. Configure WYZEN_CYBER_CERT, WYZEN_CYBER_KEY, WYZEN_CYBER_ALLOWED_ROOT, WYZEN_CYBER_BIND and (only when needed) WYZEN_CYBER_ACKNOWLEDGE_LAN. Requests and authentication failures are recorded in WyzenCyberEvidence/agent-audit.jsonl. Keep the agent process running; the current launcher does not yet install a background service or auto-start at boot.
