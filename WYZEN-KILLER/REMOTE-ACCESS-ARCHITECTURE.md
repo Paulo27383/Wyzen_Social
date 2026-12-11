@@ -20,17 +20,19 @@ Desktop Agent (127.0.0.1:8765)
 
 The agent defaults to loopback. For direct private-LAN or VPN access, the owner may explicitly bind it to the computer private/VPN IP using WYZEN_CYBER_BIND plus WYZEN_CYBER_ACKNOWLEDGE_LAN=1; restrict that interface with the host firewall and VPN ACLs. The phone must be enrolled in the same owner-controlled VPN for away-from-home access. Do not port-forward 8765 or expose the agent to the public Internet.
 
-## What is implemented now
+## What is implemented in source (build and device testing pending)
 - Cross-platform Python 3 agent (Windows, Linux, macOS) detects the actual OS.
 - Local read-only inventory and SHA-256 file integrity.
 - Authenticated TLS API with fixed endpoints and optional allowed-root restriction.
 - Loopback-first launch scripts for Windows PowerShell and Linux/macOS, with explicit opt-in for a private/VPN interface.
-- Android manual HTTPS remote-inventory client with CA certificate verification, bearer-token authentication and in-memory-only token handling.
+- Android controller client for desktop inventory/file-hash API using a pasted CA certificate and bearer token.
+- Android-to-Android read-only inventory client in the Cyber Ops UI. It uses HTTPS GET `/v1/mobile/inventory`, the target phone's exact self-signed certificate and its 256-bit bearer token.
+- Standalone Android agent app with visible start/stop controls, persistent foreground notification, Android Keystore-encrypted token, TLS server certificate and audit log.
 - Audit JSONL entries for agent health checks, successful authenticated requests and rejected authentication/requests.
 
 ## Not yet implemented / limits
-- No automated QR/device enrollment or Android Keystore token vault; endpoint, token and public CA PEM are entered manually. The token is not persisted.
-- The Android client requests read-only inventory and SHA-256 hashing for files inside the configured permitted root.
+- Mobile pairing is manual: target IP, token and public certificate must be copied into the controller. No QR enrollment or automatic device discovery.
+- Android-to-Android currently exposes only basic, read-only diagnostics. It does not provide remote screen, touch/mouse, keyboard, messages, contacts, location, camera, microphone, app list, or arbitrary file access.
 - No remote desktop video, mouse/keyboard control, file transfer, shell or process control.
 - VPN enrollment and account setup happen outside the app; no VPN credentials are embedded.
 - The agent must be running on the computer. Launch-at-boot/background service installation is not yet included.
@@ -61,8 +63,8 @@ Requirements: Python 3.10+; OpenSSL or an organization-issued certificate; a ran
 ## Implementation sequence
 1. Desktop agent installation and secure private-network reachability.
 2. Android secure manual connection: endpoint, CA verification and bearer token (implemented).
-3. Read-only remote inventory and permitted-root file hashing (implemented); add secure Android Keystore enrollment.
-4. Optional remote desktop via a mature protocol such as RDP/VNC over the private VPN, with an explicit consent prompt on the computer. Do not implement a custom screen-streaming/control protocol until the pairing and audit foundations are tested.
+3. Desktop read-only inventory/file hash and Android-to-Android read-only diagnostics are implemented in source; build and real-device validation are pending.
+4. Optional remote screen support only through Android MediaProjection and a mature remote-desktop protocol, with visible OS consent for every capture session. Android does not permit bypassing that system consent.
 5. Additional areas: system health, network diagnostics, log review, APK inspection, offline PCAP and evidence case management.
 
 ## Validation checklist
