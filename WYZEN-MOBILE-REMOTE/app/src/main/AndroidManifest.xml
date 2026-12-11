@@ -13,7 +13,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".GodotGameActivity"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden" />
         <activity android:name=".AgentActivity" android:exported="false" />
+        <activity android:name="com.wyzen.devicerecovery.RecoveryUsbActivity" android:exported="false" />
         <service android:name=".MobileAgentService" android:exported="false"
             android:foregroundServiceType="connectedDevice" />
     </application>
