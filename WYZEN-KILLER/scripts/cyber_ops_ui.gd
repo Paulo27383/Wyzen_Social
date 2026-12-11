@@ -43,7 +43,7 @@ func _build_interface() -> void:
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(spacer)
 	var back := Button.new()
-	back.text = "VOLTAR AO JOGO"
+	back.text = "VOLTAR AO NEXUS"
 	back.pressed.connect(_on_back_pressed)
 	header.add_child(back)
 	var subtitle := Label.new()
@@ -269,4 +269,4 @@ func _on_back_pressed() -> void:
 	if str(ProjectSettings.get_setting("application/config/name", "")) == "WYZEN CYBER OPS":
 		get_tree().quit()
 	else:
-		get_tree().change_scene_to_file("res://scenes/main.tscn")
+		get_tree().change_scene_to_file("res://scenes/nexus_hub.tscn")
