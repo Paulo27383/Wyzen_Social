@@ -79,7 +79,7 @@ jobs:
           test -s WYZEN-MOBILE-REMOTE/app/build/outputs/apk/release/app-release.apk
           test -s WYZEN-MOBILE-REMOTE/recovery/build/outputs/apk/release/recovery-release.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose WYZEN-MOBILE-REMOTE/app/build/outputs/apk/release/app-release.apk
-          apksigner verify --verbose WYZEN-MOBILE-REMOTE/recovery/build/outputs/apk/release/recovery-release.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose WYZEN-MOBILE-REMOTE/recovery/build/outputs/apk/release/recovery-release.apk
       - uses: actions/upload-artifact@v4
         with:
           name: WYZEN-MOBILE-AGENT-Release
