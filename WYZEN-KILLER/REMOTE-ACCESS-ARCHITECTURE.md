@@ -30,7 +30,7 @@ The agent defaults to loopback. For direct private-LAN or VPN access, the owner 
 
 ## Not yet implemented / limits
 - No automated QR/device enrollment or Android Keystore token vault; endpoint, token and public CA PEM are entered manually. The token is not persisted.
-- The current Android client requests read-only inventory only; remote file hashing is not yet exposed in the Android UI.
+- The Android client requests read-only inventory and SHA-256 hashing for files inside the configured permitted root.
 - No remote desktop video, mouse/keyboard control, file transfer, shell or process control.
 - VPN enrollment and account setup happen outside the app; no VPN credentials are embedded.
 - The agent must be running on the computer. Launch-at-boot/background service installation is not yet included.
