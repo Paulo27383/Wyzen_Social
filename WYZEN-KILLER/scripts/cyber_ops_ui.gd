@@ -193,6 +193,9 @@ func _request_remote_file_hash() -> void:
 func _clear_remote_session() -> void:
 	remote.clear_session()
 	remote_token.clear()
+	mobile_token.clear()
+	remote_ca.clear()
+	mobile_certificate.clear()
 	_show("Sessão remota desligada. O token foi removido da memória.")
 
 func _on_remote_completed(result: Dictionary) -> void:
