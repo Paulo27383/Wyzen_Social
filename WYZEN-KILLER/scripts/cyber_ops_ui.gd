@@ -32,7 +32,7 @@ func _build_interface() -> void:
 	header.add_child(spacer)
 	var back := Button.new()
 	back.text = "VOLTAR AO JOGO"
-	back.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/main.tscn"))
+	back.pressed.connect(_on_back_pressed)
 	header.add_child(back)
 	var subtitle := Label.new()
 	subtitle.text = "CENTRO DE OPERAÇÕES • EXECUÇÃO LOCAL • EVIDÊNCIAS VERIFICÁVEIS"
@@ -130,3 +130,9 @@ func _finish(result: Dictionary) -> void:
 	_show(JSON.stringify(result, "\\t"))
 func _show(value: String) -> void:
 	output.text = "[color=#d8e4ec]" + value.replace("[", "\\\\[").replace("]", "\\\\]") + "[/color]"
+
+func _on_back_pressed() -> void:
+	if str(ProjectSettings.get_setting("application/config/name", "")) == "WYZEN CYBER OPS":
+		get_tree().quit()
+	else:
+		get_tree().change_scene_to_file("res://scenes/main.tscn")
