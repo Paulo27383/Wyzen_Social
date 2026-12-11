@@ -96,7 +96,8 @@ class AgentHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
     def _audit(self, route, outcome):
         try:
-            root = Path.home() / "WyzenCyberEvidence"
+            configured_root = getattr(self.server, "allowed_root", None)
+            root = Path(configured_root).expanduser() if configured_root else (Path.home() / "WyzenCyberEvidence")
             root.mkdir(mode=0o700, parents=True, exist_ok=True)
             record = {
                 "timestamp_utc": datetime.now(timezone.utc).isoformat(),
