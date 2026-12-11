@@ -94,18 +94,39 @@ class AgentHandler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(body)
+    def _audit(self, route, outcome):
+        try:
+            root = Path.home() / "WyzenCyberEvidence"
+            root.mkdir(mode=0o700, parents=True, exist_ok=True)
+            record = {
+                "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+                "peer": self.client_address[0],
+                "method": self.command,
+                "route": route,
+                "outcome": outcome,
+            }
+            audit_path = root / "agent-audit.jsonl"
+            with audit_path.open("a", encoding="utf-8") as stream:
+                stream.write(json.dumps(record, ensure_ascii=False) + "\\n")
+            if os.name != "nt":
+                os.chmod(audit_path, 0o600)
+        except OSError as exc:
+            sys.stderr.write("[agent] audit log failure: " + str(exc) + "\\n")
+
     def _authorized(self):
         supplied = self.headers.get("Authorization", "")
         expected = "Bearer " + self.server.api_token
         return hmac.compare_digest(supplied.encode("utf-8"), expected.encode("utf-8"))
     def do_GET(self):
         if urlparse(self.path).path == "/health":
+            self._audit("/health", "health_check")
             return self._send(200, {"ok": True, "service": "wyzen-cyber-agent", "tls": True})
         return self._send(404, {"ok": False, "error": "Not found"})
     def do_POST(self):
-        if not self._authorized():
-            return self._send(401, {"ok": False, "error": "Unauthorized"})
         route = urlparse(self.path).path
+        if not self._authorized():
+            self._audit(route, "authentication_denied")
+            return self._send(401, {"ok": False, "error": "Unauthorized"})
         if route not in ("/v1/inventory", "/v1/file-hash"):
             return self._send(404, {"ok": False, "error": "Not found"})
         try:
@@ -123,8 +144,10 @@ class AgentHandler(BaseHTTPRequestHandler):
                 if not isinstance(file_path, str) or not file_path:
                     raise ValueError("A file path is required")
                 result = {"schema": "wyzen.cyberops.filehash.v1", "operation": "local_file_integrity", "timestamp_utc": datetime.now(timezone.utc).isoformat(), **sha256_file(file_path, self.server.allowed_root)}
+            self._audit(route, "success")
             return self._send(200, {"ok": True, "result": result})
         except (OSError, ValueError, UnicodeError, json.JSONDecodeError) as exc:
+            self._audit(route, "request_rejected")
             return self._send(400, {"ok": False, "error": str(exc)})
 
 def serve(args):
