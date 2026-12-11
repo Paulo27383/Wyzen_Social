@@ -54,7 +54,7 @@ func _build_interface() -> void:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(scroll)
 	var grid := GridContainer.new()
-	grid.columns = 2
+	grid.columns = 1
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 10)
@@ -145,7 +145,7 @@ func _build_interface() -> void:
 	recovery_button.text = "GERAR PLANO DE RECUPERAÇÃO"
 	recovery_button.pressed.connect(func(): _build_recovery_plan(recovery_platform, recovery_brand, recovery_issue, recovery_owner))
 	recovery_card.add_child(recovery_button)
-	var report_card := _card(grid, 07  EVIDÊNCIAS E RELATÓRIOS", "Guarda o resultado da última operação em JSON no armazenamento da aplicação.")
+	var report_card := _card(grid, "07  EVIDÊNCIAS E RELATÓRIOS", "Guarda o resultado da última operação em JSON no armazenamento da aplicação.")
 	var report_button := Button.new()
 	report_button.text = "GUARDAR RELATÓRIO"
 	report_button.pressed.connect(_save_report)
