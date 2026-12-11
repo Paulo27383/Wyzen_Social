@@ -118,6 +118,7 @@ class MainActivity : Activity() {
 
     private fun openModule(id: String) {
         when (id) {
+            "game", "cyber" -> startActivity(Intent(this, GodotGameActivity::class.java))
             "agent" -> startActivity(Intent(this, AgentActivity::class.java))
             "recovery" -> startActivity(Intent(this, com.wyzen.devicerecovery.RecoveryUsbActivity::class.java))
             else -> showSubmenu(id)
