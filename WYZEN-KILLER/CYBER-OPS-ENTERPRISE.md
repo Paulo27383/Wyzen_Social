@@ -19,7 +19,20 @@ Location: `desktop-agent/wyzen_cyber_agent.py`
 - Optional permitted root constrains remote file hashing.
 - No shell, arbitrary command execution, file download, process termination or remote scanning.
 
-**Android remote pairing is not yet connected.** The API is available for a future Godot client, which must verify the agent certificate or a trusted CA. Do not disable TLS verification.
+## Android-to-Android remote diagnostics
+
+The separate Android agent project is at `WYZEN-MOBILE-REMOTE/`. It starts only after the device owner presses **INICIAR AGENTE VISÍVEL**, binds to an IP actually assigned to that phone on a private LAN/VPN, and displays a persistent foreground-service notification.
+
+- HTTPS/TLS 1.2+ with a device-specific self-signed certificate and random 256-bit bearer token.
+- Token is encrypted with an Android Keystore AES-GCM key; the private TLS key remains in the app's private internal storage.
+- The controller UI in `scripts/cyber_ops_ui.gd` has an Android-to-Android inventory action. It requires the destination IP, token and exact public certificate copied from the target agent.
+- Returns basic device diagnostics: manufacturer/model, Android release/API, uptime, battery percentage and free internal storage.
+- Requests are authenticated and written to an app-private JSONL audit file. The target device must keep its foreground agent running.
+- Stop the agent or rotate its token to revoke access. Both devices must be on the same private LAN or owner-managed VPN; no public port forwarding.
+
+This is remote **read-only diagnostics**, not remote control. It does not expose contacts, messages, location, microphone, camera, installed-app lists, arbitrary files, screen, or touch input. Android requires its own visible system consent for screen capture and other protected capabilities.
+
+The mobile agent APK is built by the root Codemagic workflow and by the GitHub Actions validation workflow. Do not call it tested until those jobs pass and a real two-phone HTTPS test succeeds.
 
 ## Offline PCAP analyzer
 Location: `desktop-agent/pcap_analyzer.py`
@@ -48,9 +61,10 @@ The main game exposes the Cyber Ops console with the C key and an on-screen cont
 - Android sandbox prevents inspection of arbitrary private data in other apps.
 
 ## Android application build
-The root `codemagic.yaml` builds two separate Android Release APKs in one Codemagic run:
+The root `codemagic.yaml` builds three separate Android Release APKs in one Codemagic run:
 - `WYZEN-KILLER-Release.apk` — the game.
 - `WYZEN-CYBER-OPS-Release.apk` — standalone app launching `scenes/cyber_ops.tscn`.
+- `WYZEN-MOBILE-AGENT-Release.apk` — Android device agent for authenticated read-only diagnostics.
 
 Godot 4.3 Android export includes Internet permission for authorized local-network checks. The APKs are not verified until a Codemagic build completes and both artifacts are present. The signing key is currently generated temporarily per build; configure a persistent keystore in Codemagic before distributing updates that must install over an existing version.
 
