@@ -1,0 +1,86 @@
+extends Node
+class_name WyzenCyberOpsRemote
+
+signal completed(result: Dictionary)
+
+var http: HTTPRequest
+var _token := ""
+var _busy := false
+
+func _ready() -> void:
+	http = HTTPRequest.new()
+	http.timeout = 12.0
+	add_child(http)
+	http.request_completed.connect(_on_request_completed)
+
+func request_inventory(endpoint: String, bearer_token: String, ca_pem: String) -> void:
+	if _busy:
+		completed.emit({"ok": false, "error": "Já existe um pedido remoto em curso."})
+		return
+	var base := endpoint.strip_edges().trim_suffix("/")
+	if not _is_allowed_endpoint(base):
+		completed.emit({"ok": false, "error": "Usa HTTPS num endereço IPv4 privado, IP Tailscale (100.64/10) ou nome .ts.net."})
+		return
+	if bearer_token.strip_edges().length() < 32:
+		completed.emit({"ok": false, "error": "O token tem de possuir pelo menos 32 caracteres."})
+		return
+	var ca := X509Certificate.new()
+	var cert_error := ca.load_from_string(ca_pem.strip_edges())
+	if cert_error != OK:
+		completed.emit({"ok": false, "error": "Certificado CA inválido. Cola o certificado público PEM correto."})
+		return
+	_token = bearer_token.strip_edges()
+	http.set_tls_options(TLSOptions.client(ca))
+	var headers := PackedStringArray([
+		"Content-Type: application/json",
+		"Authorization: Bearer " + _token,
+		"Cache-Control: no-store"
+	])
+	_busy = true
+	var err := http.request(base + "/v1/inventory", headers, HTTPClient.METHOD_POST, "{}")
+	if err != OK:
+		_busy = false
+		_token = ""
+		completed.emit({"ok": false, "error": "Não foi possível iniciar a ligação HTTPS: " + str(err)})
+
+func clear_session() -> void:
+	_token = ""
+	if http != null and _busy:
+		http.cancel_request()
+	_busy = false
+	if http != null:
+		http.set_tls_options(null)
+
+func _on_request_completed(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	_busy = false
+	_token = ""
+	var parsed = JSON.parse_string(body.get_string_from_utf8())
+	if result != HTTPRequest.RESULT_SUCCESS:
+		completed.emit({"ok": false, "error": "Falha de rede/TLS (" + str(result) + "). Verifica VPN, certificado e endereço."})
+		return
+	if typeof(parsed) != TYPE_DICTIONARY:
+		completed.emit({"ok": false, "error": "Resposta remota inválida."})
+		return
+	if response_code != 200:
+		completed.emit({"ok": false, "error": str(parsed.get("error", "HTTP " + str(response_code)))})
+		return
+	completed.emit(parsed)
+
+func _is_allowed_endpoint(value: String) -> bool:
+	if not value.begins_with("https://") or "@" in value or " " in value:
+		return false
+	var authority := value.trim_prefix("https://").split("/", false)[0].split(":", false)[0].to_lower()
+	if authority.ends_with(".ts.net"):
+		return true
+	var parts := authority.split(".")
+	if parts.size() != 4:
+		return false
+	var octets: Array[int] = []
+	for part in parts:
+		if not part.is_valid_int():
+			return false
+		var n := int(part)
+		if n < 0 or n > 255:
+			return false
+		octets.append(n)
+	return octets[0] == 10 or (octets[0] == 192 and octets[1] == 168) or (octets[0] == 172 and octets[1] >= 16 and octets[1] <= 31) or (octets[0] == 100 and octets[1] >= 64 and octets[1] <= 127)
