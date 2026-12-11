@@ -33,3 +33,8 @@ Authenticated POST requests require `Authorization: Bearer <token>` and JSON bod
 - No exploitation, credential attacks, stealth, persistence or arbitrary command execution.
 - Only run on computers you own or are explicitly authorized to administer.
 - Keep the token secret and do not commit it or the private key.
+
+
+## Cross-platform startup
+
+Use `start-agent.ps1` (Windows PowerShell) or `start-agent.sh` (Linux/macOS). Both bind to `127.0.0.1` only, require a 32+ character `WYZEN_CYBER_TOKEN`, a trusted TLS certificate/key, and restrict file hashing to an approved directory. `start-agent.bat` is a Windows convenience wrapper. Configure `WYZEN_CYBER_CERT`, `WYZEN_CYBER_KEY`, and `WYZEN_CYBER_ALLOWED_ROOT` as needed. See [REMOTE-ACCESS-ARCHITECTURE.md](../REMOTE-ACCESS-ARCHITECTURE.md) for the local-Wi-Fi and private-VPN design.
