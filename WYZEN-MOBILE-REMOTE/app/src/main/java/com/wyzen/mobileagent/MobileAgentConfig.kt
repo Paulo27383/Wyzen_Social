@@ -9,6 +9,9 @@ import org.bouncycastle.asn1.x509.BasicConstraints
 import org.bouncycastle.asn1.x509.Extension
 import org.bouncycastle.asn1.x509.GeneralName
 import org.bouncycastle.asn1.x509.GeneralNames
+import org.bouncycastle.asn1.x509.KeyUsage
+import org.bouncycastle.asn1.x509.ExtendedKeyUsage
+import org.bouncycastle.asn1.x509.KeyPurposeId
 import org.bouncycastle.cert.jcajce.JcaX509v3CertificateBuilder
 import org.bouncycastle.jce.provider.BouncyCastleProvider
 import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder
@@ -104,7 +107,11 @@ object MobileAgentConfig {
         )
         builder.addExtension(Extension.subjectAlternativeName, false,
             GeneralNames(GeneralName(GeneralName.iPAddress, ip)))
-        builder.addExtension(Extension.basicConstraints, true, BasicConstraints(false))
+        builder.addExtension(Extension.basicConstraints, true, BasicConstraints(true))
+        builder.addExtension(Extension.keyUsage, true,
+            KeyUsage(KeyUsage.digitalSignature or KeyUsage.keyEncipherment or KeyUsage.keyCertSign))
+        builder.addExtension(Extension.extendedKeyUsage, false,
+            ExtendedKeyUsage(KeyPurposeId.id_kp_serverAuth))
         val signer = JcaContentSignerBuilder("SHA256withRSA").setProvider("BC").build(pair.private)
         val cert = org.bouncycastle.cert.jcajce.JcaX509CertificateConverter()
             .setProvider("BC").getCertificate(builder.build(signer))
