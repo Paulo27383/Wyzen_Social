@@ -47,5 +47,9 @@ The main game exposes the Cyber Ops console with the C key and an on-screen cont
 - URL results are indicators, not a verdict.
 - Android sandbox prevents inspection of arbitrary private data in other apps.
 
-## Build
-Godot 4.3. Android export includes Internet permission for authorized local-network checks. This repository branch has not yet produced a verified APK.
+## Android application build
+The root `codemagic.yaml` builds two separate Android Release APKs in one Codemagic run:
+- `WYZEN-KILLER-Release.apk` — the game.
+- `WYZEN-CYBER-OPS-Release.apk` — standalone app launching `scenes/cyber_ops.tscn`.
+
+Godot 4.3 Android export includes Internet permission for authorized local-network checks. The APKs are not verified until a Codemagic build completes and both artifacts are present. The signing key is currently generated temporarily per build; configure a persistent keystore in Codemagic before distributing updates that must install over an existing version.
