@@ -37,8 +37,10 @@ jobs:
             echo "Godot reported script parse/load errors."
             exit 1
           fi
-      - name: Run existing campaign tests
+      - name: Run game campaign tests
         run: godot --headless --path . --script tests/test_campaign.gd
+      - name: Run Cyber Ops scene smoke test
+        run: godot --headless --path . --script tests/test_cyber_ops.gd
       - name: Validate desktop agent
         run: |
           python3 -m py_compile desktop-agent/wyzen_cyber_agent.py desktop-agent/pcap_analyzer.py desktop-agent/test_pcap_analyzer.py
