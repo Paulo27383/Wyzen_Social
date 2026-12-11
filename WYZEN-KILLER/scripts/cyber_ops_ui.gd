@@ -11,6 +11,7 @@ var remote = RemoteScript.new()
 var remote_endpoint: LineEdit
 var remote_token: LineEdit
 var remote_ca: TextEdit
+var remote_file_path: LineEdit
 func _ready() -> void:
 	add_child(remote)
 	remote.completed.connect(_on_remote_completed)
@@ -46,12 +47,15 @@ func _build_interface() -> void:
 	subtitle.text = "CENTRO DE OPERAÇÕES • EXECUÇÃO LOCAL • EVIDÊNCIAS VERIFICÁVEIS"
 	subtitle.add_theme_color_override("font_color", Color("#9cb3c6"))
 	root.add_child(subtitle)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root.add_child(scroll)
 	var grid := GridContainer.new()
 	grid.columns = 2
-	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 10)
-	root.add_child(grid)
+	scroll.add_child(grid)
 	var file_card := _card(grid, "01  INTEGRIDADE DE FICHEIROS", "Seleciona um ficheiro para calcular SHA-256 e tamanho.")
 	var file_button := Button.new()
 	file_button.text = "ANALISAR FICHEIRO"
@@ -92,6 +96,13 @@ func _build_interface() -> void:
 	remote_button.text = "LIGAR E LER INVENTÁRIO"
 	remote_button.pressed.connect(_request_remote_inventory)
 	remote_card.add_child(remote_button)
+	remote_file_path = LineEdit.new()
+	remote_file_path.placeholder_text = "Caminho no PC dentro de WyzenCyberEvidence"
+	remote_card.add_child(remote_file_path)
+	var hash_remote_button := Button.new()
+	hash_remote_button.text = "CALCULAR SHA-256 NO PC"
+	hash_remote_button.pressed.connect(_request_remote_file_hash)
+	remote_card.add_child(hash_remote_button)
 	var clear_remote_button := Button.new()
 	clear_remote_button.text = "DESLIGAR / LIMPAR SESSÃO"
 	clear_remote_button.pressed.connect(_clear_remote_session)
@@ -151,6 +162,10 @@ func _scan_host() -> void: _finish(engine.scan_private_host(target_input.text, a
 func _request_remote_inventory() -> void:
 	_show("A validar endpoint, token e certificado...")
 	remote.request_inventory(remote_endpoint.text, remote_token.text, remote_ca.text)
+
+func _request_remote_file_hash() -> void:
+	_show("A calcular SHA-256 no computador autorizado...")
+	remote.request_file_hash(remote_endpoint.text, remote_token.text, remote_ca.text, remote_file_path.text)
 
 func _clear_remote_session() -> void:
 	remote.clear_session()
