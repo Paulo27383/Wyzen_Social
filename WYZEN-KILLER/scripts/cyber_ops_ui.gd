@@ -6,7 +6,15 @@ var target_input: LineEdit
 var url_input: LineEdit
 var authorization: CheckBox
 var last_result: Dictionary = {}
-func _ready() -> void: _build_interface()
+const RemoteScript = preload("res://scripts/cyber_ops_remote.gd")
+var remote = RemoteScript.new()
+var remote_endpoint: LineEdit
+var remote_token: LineEdit
+var remote_ca: TextEdit
+func _ready() -> void:
+	add_child(remote)
+	remote.completed.connect(_on_remote_completed)
+	_build_interface()
 func _build_interface() -> void:
 	var bg := ColorRect.new()
 	bg.color = Color("#07111d")
@@ -68,7 +76,27 @@ func _build_interface() -> void:
 	scan_button.text = "VERIFICAR PORTAS AUTORIZADAS"
 	scan_button.pressed.connect(_scan_host)
 	net_card.add_child(scan_button)
-	var report_card := _card(grid, "04  EVIDÊNCIAS E RELATÓRIOS", "Guarda o resultado da última operação em JSON no armazenamento da aplicação.")
+	var remote_card := _card(grid, "04  ACESSO REMOTO AUTORIZADO", "Inventário remoto somente de leitura. Exige VPN/rede privada, token e CA confiável. O token fica apenas na memória desta sessão.")
+	remote_endpoint = LineEdit.new()
+	remote_endpoint.placeholder_text = "https://192.168.1.20:8765 ou https://pc.tailnet.ts.net"
+	remote_card.add_child(remote_endpoint)
+	remote_token = LineEdit.new()
+	remote_token.placeholder_text = "Token secreto (mínimo 32 caracteres)"
+	remote_token.secret = true
+	remote_card.add_child(remote_token)
+	remote_ca = TextEdit.new()
+	remote_ca.custom_minimum_size.y = 90
+	remote_ca.placeholder_text = "Cola aqui o certificado CA público em formato PEM (BEGIN CERTIFICATE...)"
+	remote_card.add_child(remote_ca)
+	var remote_button := Button.new()
+	remote_button.text = "LIGAR E LER INVENTÁRIO"
+	remote_button.pressed.connect(_request_remote_inventory)
+	remote_card.add_child(remote_button)
+	var clear_remote_button := Button.new()
+	clear_remote_button.text = "DESLIGAR / LIMPAR SESSÃO"
+	clear_remote_button.pressed.connect(_clear_remote_session)
+	remote_card.add_child(clear_remote_button)
+	var report_card := _card(grid, "05  EVIDÊNCIAS E RELATÓRIOS", "Guarda o resultado da última operação em JSON no armazenamento da aplicação.")
 	var report_button := Button.new()
 	report_button.text = "GUARDAR RELATÓRIO"
 	report_button.pressed.connect(_save_report)
@@ -120,6 +148,18 @@ func _choose_file() -> void:
 	dialog.popup_centered_ratio(0.85)
 func _analyze_url() -> void: _finish(engine.analyze_url(url_input.text))
 func _scan_host() -> void: _finish(engine.scan_private_host(target_input.text, authorization.button_pressed))
+func _request_remote_inventory() -> void:
+	_show("A validar endpoint, token e certificado...")
+	remote.request_inventory(remote_endpoint.text, remote_token.text, remote_ca.text)
+
+func _clear_remote_session() -> void:
+	remote.clear_session()
+	remote_token.clear()
+	_show("Sessão remota desligada. O token foi removido da memória.")
+
+func _on_remote_completed(result: Dictionary) -> void:
+	_finish(result)
+
 func _save_report() -> void:
 	if last_result.is_empty():
 		_show("Ainda não existe resultado para guardar.")
