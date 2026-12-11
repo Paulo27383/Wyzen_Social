@@ -50,7 +50,7 @@ jobs:
           python3 -m unittest desktop-agent/test_pcap_analyzer.py desktop-agent/test_cyber_agent.py
 
   android-mobile-agent:
-    name: WYZEN MOBILE AGENT Android build
+    name: WYZEN MOBILE AGENT + DEVICE RECOVERY Android builds
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -65,10 +65,16 @@ jobs:
         with:
           gradle-version: "8.7"
       - name: Compile Android agent
-        run: gradle --no-daemon -p WYZEN-MOBILE-REMOTE assembleRelease
-      - name: Verify APK
-        run: test -s WYZEN-MOBILE-REMOTE/app/build/outputs/apk/release/app-release-unsigned.apk
+        run: gradle --no-daemon -p WYZEN-MOBILE-REMOTE assembleRelease :recovery:assembleRelease
+      - name: Verify APKs
+        run: |
+          test -s WYZEN-MOBILE-REMOTE/app/build/outputs/apk/release/app-release-unsigned.apk
+          test -s WYZEN-MOBILE-REMOTE/recovery/build/outputs/apk/release/recovery-release-unsigned.apk
       - uses: actions/upload-artifact@v4
         with:
           name: WYZEN-MOBILE-AGENT-unsigned
           path: WYZEN-MOBILE-REMOTE/app/build/outputs/apk/release/app-release-unsigned.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WYZEN-DEVICE-RECOVERY-USB-unsigned
+          path: WYZEN-MOBILE-REMOTE/recovery/build/outputs/apk/release/recovery-release-unsigned.apk
