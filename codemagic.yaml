@@ -47,12 +47,15 @@ workflows:
           KEYSTORE_PATH="$CM_BUILD_DIR/wyzen-release.keystore"
           KEYSTORE_PASSWORD="$(openssl rand -hex 24)"
           KEY_ALIAS="wyzen-release"
+          echo "WY_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$CM_ENV"
+          echo "WY_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$CM_ENV"
+          echo "WY_KEY_ALIAS=$KEY_ALIAS" >> "$CM_ENV"
           keytool -genkeypair -noprompt -keystore "$KEYSTORE_PATH" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" -keypass "$KEYSTORE_PASSWORD" -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=WYZEN KILLER, OU=Personal, O=WYZEN, L=Luanda, ST=Luanda, C=AO"
           python3 - "$KEYSTORE_PATH" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" <<'PY'
           import json, sys
           from pathlib import Path
           key_path, password, alias = sys.argv[1:]
-          lines = ["[preset.0]", 'name="Android"', 'platform="Android"', "runnable=true", "dedicated_server=false", 'custom_features=""', 'export_filter="all_resources"', 'include_filter=""', 'exclude_filter=""', 'export_path="build/WYZEN-KILLER-Release.apk"', 'encryption_include_filters=""', 'encryption_exclude_filters=""', "encrypt_pck=false", "encrypt_directory=false", "", "[preset.0.options]", 'custom_template/debug=""', 'custom_template/release=""', "gradle_build/use_gradle_build=true", "gradle_build/export_format=0", 'package/unique_name="com.wyzen.killer"', 'package/name="WYZEN KILLER"', "package/signed=true", "architectures/arm64-v8a=true", "architectures/armeabi-v7a=false", "screen/immersive_mode=true", "permissions/internet=false", "keystore/release=" + json.dumps(key_path), "keystore/release_user=" + json.dumps(alias), "keystore/release_password=" + json.dumps(password)]
+          lines = ["[preset.0]", 'name="Android"', 'platform="Android"', "runnable=true", "dedicated_server=false", 'custom_features=""', 'export_filter="all_resources"', 'include_filter=""', 'exclude_filter=""', 'export_path="build/WYZEN-KILLER-Release.apk"', 'encryption_include_filters=""', 'encryption_exclude_filters=""', "encrypt_pck=false", "encrypt_directory=false", "", "[preset.0.options]", 'custom_template/debug=""', 'custom_template/release=""', "gradle_build/use_gradle_build=true", "gradle_build/export_format=0", 'package/unique_name="com.wyzen.killer"', 'package/name="WYZEN KILLER"', "package/signed=true", "architectures/arm64-v8a=true", "architectures/armeabi-v7a=false", "screen/immersive_mode=true", "permissions/internet=true", "keystore/release=" + json.dumps(key_path), "keystore/release_user=" + json.dumps(alias), "keystore/release_password=" + json.dumps(password)]
           Path("export_presets.cfg").write_text("\n".join(lines) + "\n", encoding="utf-8")
           PY
       - name: Import project and run campaign tests
@@ -68,5 +71,31 @@ workflows:
           mkdir -p build
           "$GODOT_BIN" --headless --path . --export-release "Android" build/WYZEN-KILLER-Release.apk
           test -s build/WYZEN-KILLER-Release.apk
+      - name: Prepare standalone WYZEN CYBER OPS project
+        script: |
+          set -euo pipefail
+          cd "$CM_BUILD_DIR"
+          rm -rf WYZEN-CYBER-OPS
+          rsync -a --exclude='.godot' --exclude='build' WYZEN-KILLER/ WYZEN-CYBER-OPS/
+          cd "$CM_BUILD_DIR/WYZEN-CYBER-OPS"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          p=Path("project.godot")
+          s=p.read_text().replace('config/name="WYZEN KILLER"','config/name="WYZEN CYBER OPS"').replace('run/main_scene="res://scenes/main.tscn"','run/main_scene="res://scenes/cyber_ops.tscn"')
+          p.write_text(s)
+          lines=["[preset.0]",'name="Android"','platform="Android"',"runnable=true","dedicated_server=false",'custom_features=""','export_filter="all_resources"','include_filter=""','exclude_filter=""','export_path="build/WYZEN-CYBER-OPS-Release.apk"','encryption_include_filters=""','encryption_exclude_filters=""',"encrypt_pck=false","encrypt_directory=false","","[preset.0.options]",'custom_template/debug=""','custom_template/release=""',"gradle_build/use_gradle_build=true","gradle_build/export_format=0",'package/unique_name="com.wyzen.cyberops"','package/name="WYZEN CYBER OPS"',"package/signed=true","architectures/arm64-v8a=true","architectures/armeabi-v7a=false","screen/immersive_mode=true","permissions/internet=true","keystore/release="+json.dumps(os.environ["WY_KEYSTORE_PATH"]),"keystore/release_user="+json.dumps(os.environ["WY_KEY_ALIAS"]),"keystore/release_password="+json.dumps(os.environ["WY_KEYSTORE_PASSWORD"])]
+          Path("export_presets.cfg").write_text("\n".join(lines)+"\n")
+          PY
+      - name: Validate and export WYZEN CYBER OPS Release APK
+        script: |
+          set -euo pipefail
+          cd "$CM_BUILD_DIR/WYZEN-CYBER-OPS"
+          "$GODOT_BIN" --headless --editor --path . --quit
+          "$GODOT_BIN" --headless --path . --quit-after 2
+          mkdir -p build
+          "$GODOT_BIN" --headless --path . --export-release "Android" build/WYZEN-CYBER-OPS-Release.apk
+          test -s build/WYZEN-CYBER-OPS-Release.apk
     artifacts:
       - WYZEN-KILLER/build/WYZEN-KILLER-Release.apk
+      - WYZEN-CYBER-OPS/build/WYZEN-CYBER-OPS-Release.apk
