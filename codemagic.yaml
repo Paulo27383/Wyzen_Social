@@ -105,6 +105,26 @@ workflows:
           test -s "$APK"
           mkdir -p "$CM_BUILD_DIR/WYZEN-MOBILE-REMOTE/build"
           cp "$APK" "$CM_BUILD_DIR/WYZEN-MOBILE-REMOTE/build/WYZEN-MOBILE-AGENT-Release.apk"
+      - name: Build WYZEN DEVICE RECOVERY USB LINK Android Release APK
+        script: |
+          set -euo pipefail
+          if ! command -v gradle >/dev/null 2>&1; then
+            cd "$CM_BUILD_DIR/.godot-download"
+            if [ ! -x gradle-8.7/bin/gradle ]; then
+              curl -fL --retry 3 -o gradle.zip "https://services.gradle.org/distributions/gradle-8.7-bin.zip"
+              unzip -q -o gradle.zip
+            fi
+            GRADLE="$CM_BUILD_DIR/.godot-download/gradle-8.7/bin/gradle"
+          else
+            GRADLE="$(command -v gradle)"
+          fi
+          cd "$CM_BUILD_DIR/WYZEN-MOBILE-REMOTE"
+          "$GRADLE" --no-daemon :recovery:assembleRelease
+          APK="recovery/build/outputs/apk/release/recovery-release.apk"
+          if [ ! -s "$APK" ]; then APK="recovery/build/outputs/apk/release/recovery-release-unsigned.apk"; fi
+          test -s "$APK"
+          mkdir -p "$CM_BUILD_DIR/WYZEN-MOBILE-REMOTE/build"
+          cp "$APK" "$CM_BUILD_DIR/WYZEN-MOBILE-REMOTE/build/WYZEN-DEVICE-RECOVERY-USB-Release.apk"
       - name: Validate and export WYZEN CYBER OPS Release APK
         script: |
           set -euo pipefail
@@ -118,3 +138,4 @@ workflows:
       - WYZEN-KILLER/build/WYZEN-KILLER-Release.apk
       - WYZEN-CYBER-OPS/build/WYZEN-CYBER-OPS-Release.apk
       - WYZEN-MOBILE-REMOTE/build/WYZEN-MOBILE-AGENT-Release.apk
+      - WYZEN-MOBILE-REMOTE/build/WYZEN-DEVICE-RECOVERY-USB-Release.apk
