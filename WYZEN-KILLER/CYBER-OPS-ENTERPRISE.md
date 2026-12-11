@@ -1,32 +1,51 @@
 # WYZEN CYBER OPS — Enterprise foundation
 
-Standalone security operations area inside WYZEN KILLER. Android-first local console with a future optional authenticated desktop agent for authorized computers.
+Android-first security operations console, with read-only desktop endpoint tooling.
 
-## Executable modules in this foundation
+## Android console: executable modules
 1. File integrity: select a local file and calculate SHA-256 and byte size.
 2. URL heuristic review: local lexical indicators; it does not fetch or certify a URL.
 3. Private IPv4 TCP check: explicit target, mandatory authorization checkbox, RFC1918-only addresses, fixed low-impact port list, no exploitation or brute force.
 4. Evidence reports: save JSON results in the app user://cyber_ops/reports directory.
 
-## Open the console
-The main game exposes the Cyber Ops console with the C key and an on-screen control. Standalone scene: res://scenes/cyber_ops.tscn.
+## Desktop endpoint agent
+Location: `desktop-agent/wyzen_cyber_agent.py`
 
-## Enterprise architecture roadmap
-- Android UI and local execution engine.
-- Evidence vault with timestamps, SHA-256, operation metadata and export.
-- Desktop agent for authorized hosts, paired with one-time enrollment and mutual TLS.
-- Asset inventory and explicit scope registry.
+- Read-only host inventory: OS, hostname, locally resolved addresses and listening TCP sockets.
+- Local file SHA-256.
+- Optional authenticated TLS API with fixed endpoints: `POST /v1/inventory` and `POST /v1/file-hash`.
+- Bearer secret must be at least 32 characters and is read from `WYZEN_CYBER_TOKEN`.
+- TLS 1.2 minimum. Loopback bind is the default; binding to a LAN address requires an explicit acknowledgement.
+- Optional permitted root constrains remote file hashing.
+- No shell, arbitrary command execution, file download, process termination or remote scanning.
+
+**Android remote pairing is not yet connected.** The API is available for a future Godot client, which must verify the agent certificate or a trusted CA. Do not disable TLS verification.
+
+## Offline PCAP analyzer
+Location: `desktop-agent/pcap_analyzer.py`
+
+- Parses classic PCAP v2, Ethernet, IPv4 TCP/UDP metadata and DNS query names.
+- Summarizes protocol counts, endpoint flows and conversations.
+- Reads offline only; does not transmit packets or retain payload contents.
+- Limits capture size to 512 MiB and packet count to 2 million.
+- PCAPNG, IPv6 and non-Ethernet link types are not supported in this initial version.
+
+## Open the console
+The main game exposes the Cyber Ops console with the C key and an on-screen control. Standalone scene: `res://scenes/cyber_ops.tscn`.
+
+## Next enterprise milestones
+- Android-to-agent pairing with certificate pinning and enrollment/revocation.
+- APK static inspection (manifest, permissions, signing certificate and package metadata).
 - Vulnerability assessment using pinned advisory feeds and version/configuration evidence.
-- PCAP import and offline protocol analysis.
-- Android APK static inspection: manifest, permissions, signing certificate and package metadata.
-- Incident case management, audit log and reproducible reports.
+- Threat intelligence correlation, incident case management and audit trail.
+- Exportable, tamper-evident evidence bundles.
 
 ## Security boundaries
-- No public-IP port scanning in the mobile module.
+- No public-IP scanning in the mobile module.
 - No exploitation, credential attacks, persistence, stealth, lateral movement or data extraction.
 - Remote operations require explicit enrollment and asset-owner scope.
 - URL results are indicators, not a verdict.
 - Android sandbox prevents inspection of arbitrary private data in other apps.
 
 ## Build
-Godot 4.3. Android export must include Android Internet permission for the private-network TCP check. The check only targets RFC1918 IPv4 addresses and requires explicit authorization.
+Godot 4.3. Android export includes Internet permission for authorized local-network checks. This repository branch has not yet produced a verified APK.
