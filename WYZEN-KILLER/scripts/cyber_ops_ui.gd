@@ -126,7 +126,26 @@ func _build_interface() -> void:
 	mobile_button.text = "CONSULTAR OUTRO TELEMÓVEL"
 	mobile_button.pressed.connect(_request_mobile_inventory)
 	mobile_card.add_child(mobile_button)
-	var report_card := _card(grid, "06  EVIDÊNCIAS E RELATÓRIOS", "Guarda o resultado da última operação em JSON no armazenamento da aplicação.")
+	var recovery_card := _card(grid, "06  WYZEN DEVICE RECOVERY", "Diagnóstico guiado e recuperação oficial para dispositivos Android e iPhone. Não contorna PIN, FRP ou bloqueios antirroubo.")
+	var recovery_platform := OptionButton.new()
+	recovery_platform.add_item("Android")
+	recovery_platform.add_item("iPhone / iOS")
+	recovery_card.add_child(recovery_platform)
+	var recovery_brand := LineEdit.new()
+	recovery_brand.placeholder_text = "Marca e modelo (ex.: itel A667L)"
+	recovery_card.add_child(recovery_brand)
+	var recovery_issue := OptionButton.new()
+	for issue in ["PIN / padrão / senha esquecida", "Conta Google / Apple", "Bloqueio após reposição (FRP / Activation Lock)", "Ecrã danificado / não responde", "Telemóvel não inicia", "Preparar reposição de fábrica"]:
+		recovery_issue.add_item(issue)
+	recovery_card.add_child(recovery_issue)
+	var recovery_owner := CheckBox.new()
+	recovery_owner.text = "Confirmo que sou o proprietário ou técnico autorizado."
+	recovery_card.add_child(recovery_owner)
+	var recovery_button := Button.new()
+	recovery_button.text = "GERAR PLANO DE RECUPERAÇÃO"
+	recovery_button.pressed.connect(func(): _build_recovery_plan(recovery_platform, recovery_brand, recovery_issue, recovery_owner))
+	recovery_card.add_child(recovery_button)
+	var report_card := _card(grid, 07  EVIDÊNCIAS E RELATÓRIOS", "Guarda o resultado da última operação em JSON no armazenamento da aplicação.")
 	var report_button := Button.new()
 	report_button.text = "GUARDAR RELATÓRIO"
 	report_button.pressed.connect(_save_report)
@@ -211,6 +230,40 @@ func _finish(result: Dictionary) -> void:
 	_show(JSON.stringify(result, "\\t"))
 func _show(value: String) -> void:
 	output.text = "[color=#d8e4ec]" + value.replace("[", "\\\\[").replace("]", "\\\\]") + "[/color]"
+
+
+func _build_recovery_plan(platform: OptionButton, brand: LineEdit, issue: OptionButton, owner: CheckBox) -> void:
+	if not owner.button_pressed:
+		_show("ACESSO NEGADO: confirma que és o proprietário ou técnico autorizado. Não recolhemos documentos de identidade nesta versão.")
+		return
+	var device_type := "Android" if platform.selected == 0 else "iPhone / iOS"
+	var issue_text := issue.get_item_text(issue.selected)
+	var device_name := brand.text.strip_edges()
+	if device_name.is_empty():
+		device_name = "Modelo não especificado"
+	var steps := PackedStringArray()
+	steps.append("DISPOSITIVO: " + device_type + " — " + device_name)
+	steps.append("PROBLEMA: " + issue_text)
+	steps.append("1. Confirma a propriedade e regista o estado físico do equipamento.")
+	if issue.selected == 0:
+		if platform.selected == 0:
+			steps.append("2. Usa as opções oficiais de recuperação da conta Google e do fabricante. A maioria dos Android modernos não permite remover o bloqueio de ecrã mantendo os dados sem a credencial.")
+		else:
+			steps.append("2. Recupera a Conta Apple em iforgot.apple.com e segue as opções oficiais de suporte Apple.")
+	elif issue.selected == 1:
+		steps.append("2. Android: recuperação da Conta Google em accounts.google.com/signin/recovery. iPhone: recuperação Apple em iforgot.apple.com.")
+	elif issue.selected == 2:
+		steps.append("2. Android: após reposição, inicia sessão com a conta Google previamente sincronizada ou contacta o fabricante/assistência autorizada com comprovativo de compra. iPhone: o Bloqueio de Ativação exige a Conta Apple do proprietário ou pedido oficial à Apple com comprovativo de compra.")
+	elif issue.selected == 3:
+		steps.append("2. Evita tentativas repetidas no ecrã. Procura assistência para reparar o ecrã; os dados podem continuar intactos.")
+	elif issue.selected == 4:
+		steps.append("2. Testa carregador/cabo compatíveis e procura diagnóstico de bateria, porta e placa numa assistência. Não faças reposição antes de avaliar os dados.")
+	else:
+		steps.append("2. AVISO: reposição de fábrica pode apagar dados locais. Faz cópia de segurança quando possível e confirma que conheces as credenciais da conta associada antes de prosseguir.")
+	steps.append("3. Não uses ferramentas de bypass, FRP removal, exploração ou serviços que prometem desbloqueio garantido.")
+	steps.append("4. Guarda o relatório do caso e encaminha para suporte oficial se a recuperação exigir validação de propriedade.")
+	last_result = {"module":"WYZEN DEVICE RECOVERY","status":"GUIDANCE_GENERATED","device":device_name,"platform":device_type,"issue":issue_text,"owner_authorized":true,"steps":steps,"limitations":"Não remove PIN/padrão/senha, não contorna FRP/Activation Lock e não garante recuperação de dados."}
+	_finish(last_result)
 
 func _on_back_pressed() -> void:
 	if str(ProjectSettings.get_setting("application/config/name", "")) == "WYZEN CYBER OPS":
