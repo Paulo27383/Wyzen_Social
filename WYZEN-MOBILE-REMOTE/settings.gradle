@@ -4,4 +4,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "WYZEN-MOBILE-REMOTE"
-include(":app")
+include(":app", ":recovery")
