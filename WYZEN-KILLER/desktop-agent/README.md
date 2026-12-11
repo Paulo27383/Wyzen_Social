@@ -1,24 +1,35 @@
 # WYZEN CYBER OPS Desktop Agent
 
-A read-only, dependency-free Python 3 command-line companion for a computer you own or are explicitly authorized to inspect.
+Read-only, dependency-free Python 3 companion for a computer you own or are authorized to administer.
 
-## Run
+## Local commands
 
     python3 wyzen_cyber_agent.py inventory
     python3 wyzen_cyber_agent.py hash ./file-to-check.bin
 
-On Windows, use:
+## Authenticated TLS API
 
-    py wyzen_cyber_agent.py inventory
-    py wyzen_cyber_agent.py hash C:\\path\\to\\file.bin
+Generate a certificate and private key using your organization's certificate authority or a trusted internal PKI. Do not expose a self-signed certificate without independently verifying its fingerprint on the client.
 
-## What it does
-- Reports local hostname, operating system, Python version and locally resolved addresses.
-- Lists listening TCP sockets using local OS facilities where available.
-- Calculates SHA-256 and file size for a file explicitly selected by the operator.
-- Prints machine-readable JSON.
+Set a long random token (at least 32 characters) in the environment variable `WYZEN_CYBER_TOKEN`, then run:
+
+    python3 wyzen_cyber_agent.py serve --cert agent-cert.pem --key agent-key.pem --allowed-root ./approved-evidence
+
+The API binds to 127.0.0.1 by default. To bind on a private LAN interface, specify the exact private interface address and acknowledge the exposure:
+
+    python3 wyzen_cyber_agent.py serve --bind 192.168.1.20 --acknowledge-lan --cert agent-cert.pem --key agent-key.pem --allowed-root ./approved-evidence
+
+Requests:
+- `GET /health` — service health (no sensitive inventory).
+- `POST /v1/inventory` — local OS, local addresses and listening TCP sockets.
+- `POST /v1/file-hash` — SHA-256 of a file within the configured allowed root.
+
+Authenticated POST requests require `Authorization: Bearer <token>` and JSON bodies. The file-hash endpoint is disabled outside the configured allowed root when `--allowed-root` is set. The API has no command execution, shell, remote scanning, file download, or configuration mutation endpoint.
+
+**TLS client verification is mandatory.** The Android/Godot client is not yet connected to this API; the certificate must be pinned or chained to a trusted CA before enabling remote pairing in the app. Do not disable certificate verification.
 
 ## Safety
-- It does not connect to remote computers, scan networks, change settings, kill processes, or collect file contents.
-- Listening-socket details are local inventory, not proof of vulnerability.
-- Run only on computers you own or are authorized to administer.
+- No remote computer is contacted by local inventory.
+- No exploitation, credential attacks, stealth, persistence or arbitrary command execution.
+- Only run on computers you own or are explicitly authorized to administer.
+- Keep the token secret and do not commit it or the private key.
