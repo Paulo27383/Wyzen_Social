@@ -67,25 +67,24 @@ jobs:
           gradle-version: "8.7"
       - name: Prepare temporary CI signing key
         run: |
+          CI_KEY_PASSWORD="$(openssl rand -hex 24)"
           keytool -genkeypair -noprompt -keystore "$RUNNER_TEMP/wyzen-ci.keystore" -storepass "$CI_KEY_PASSWORD" -alias wyzen-ci -keypass "$CI_KEY_PASSWORD" -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=WYZEN CI, O=WYZEN, C=AO"
           echo "WY_KEYSTORE_PATH=$RUNNER_TEMP/wyzen-ci.keystore" >> "$GITHUB_ENV"
           echo "WY_KEYSTORE_PASSWORD=$CI_KEY_PASSWORD" >> "$GITHUB_ENV"
           echo "WY_KEY_ALIAS=wyzen-ci" >> "$GITHUB_ENV"
-        env:
-          CI_KEY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
       - name: Compile signed Android release APKs
         run: gradle --no-daemon -p WYZEN-MOBILE-REMOTE assembleRelease :recovery:assembleRelease
       - name: Verify APKs
         run: |
           test -s WYZEN-MOBILE-REMOTE/app/build/outputs/apk/release/app-release.apk
           test -s WYZEN-MOBILE-REMOTE/recovery/build/outputs/apk/release/recovery-release.apk
-          apksigner verify --verbose WYZEN-MOBILE-REMOTE/app/build/outputs/apk/release/app-release.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose WYZEN-MOBILE-REMOTE/app/build/outputs/apk/release/app-release.apk
           apksigner verify --verbose WYZEN-MOBILE-REMOTE/recovery/build/outputs/apk/release/recovery-release.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: WYZEN-MOBILE-AGENT-unsigned
+          name: WYZEN-MOBILE-AGENT-Release
           path: WYZEN-MOBILE-REMOTE/app/build/outputs/apk/release/app-release.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: WYZEN-DEVICE-RECOVERY-USB-unsigned
+          name: WYZEN-DEVICE-RECOVERY-USB-Release
           path: WYZEN-MOBILE-REMOTE/recovery/build/outputs/apk/release/recovery-release.apk
