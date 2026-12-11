@@ -4,8 +4,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <application android:allowBackup="false" android:label="WYZEN MOBILE AGENT"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar"
+    <application android:allowBackup="false" android:label="WYZEN NEXUS"
+        android:theme="@android:style/Theme.Material.NoActionBar"
         android:usesCleartextTraffic="false">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
@@ -13,6 +13,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".AgentActivity" android:exported="false" />
         <service android:name=".MobileAgentService" android:exported="false"
             android:foregroundServiceType="connectedDevice" />
     </application>
