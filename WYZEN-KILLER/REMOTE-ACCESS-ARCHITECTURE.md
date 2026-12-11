@@ -61,7 +61,7 @@ Requirements: Python 3.10+; OpenSSL or an organization-issued certificate; a ran
 ## Implementation sequence
 1. Desktop agent installation and secure private-network reachability.
 2. Android secure manual connection: endpoint, CA verification and bearer token (implemented).
-3. Read-only remote inventory (implemented); add secure Android Keystore enrollment and permitted-root file-hashing UI.
+3. Read-only remote inventory and permitted-root file hashing (implemented); add secure Android Keystore enrollment.
 4. Optional remote desktop via a mature protocol such as RDP/VNC over the private VPN, with an explicit consent prompt on the computer. Do not implement a custom screen-streaming/control protocol until the pairing and audit foundations are tested.
 5. Additional areas: system health, network diagnostics, log review, APK inspection, offline PCAP and evidence case management.
 
