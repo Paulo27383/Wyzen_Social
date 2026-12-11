@@ -5,7 +5,8 @@ SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 : "${WYZEN_CYBER_TOKEN:?Set WYZEN_CYBER_TOKEN to a unique random secret (32+ characters)}"
 CERT="${WYZEN_CYBER_CERT:-$SCRIPT_DIR/agent-cert.pem}"
 KEY="${WYZEN_CYBER_KEY:-$SCRIPT_DIR/agent-key.pem}"
-ROOT="${WYZEN_CYBER_ALLOWED_ROOT:-$HOME}"
+ROOT="${WYZEN_CYBER_ALLOWED_ROOT:-$HOME/WyzenCyberEvidence}"
+mkdir -p "$ROOT"
 if [ ! -f "$CERT" ] || [ ! -f "$KEY" ]; then
   echo "TLS certificate/key not found. Set WYZEN_CYBER_CERT and WYZEN_CYBER_KEY." >&2
   exit 2
