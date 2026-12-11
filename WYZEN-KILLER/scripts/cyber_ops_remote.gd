@@ -15,7 +15,10 @@ func _ready() -> void:
 	http.request_completed.connect(_on_request_completed)
 
 func request_inventory(endpoint: String, bearer_token: String, ca_pem: String) -> void:
-	_request(endpoint, bearer_token, ca_pem, "/v1/inventory", "{}")
+	_request(endpoint, bearer_token, ca_pem, "/v1/inventory", "{}", HTTPClient.METHOD_POST)
+
+func request_mobile_inventory(endpoint: String, bearer_token: String, certificate_pem: String) -> void:
+	_request(endpoint, bearer_token, certificate_pem, "/v1/mobile/inventory", "", HTTPClient.METHOD_GET)
 
 func request_file_hash(endpoint: String, bearer_token: String, ca_pem: String, file_path: String) -> void:
 	if file_path.strip_edges().is_empty():
@@ -23,7 +26,7 @@ func request_file_hash(endpoint: String, bearer_token: String, ca_pem: String, f
 		return
 	_request(endpoint, bearer_token, ca_pem, "/v1/file-hash", JSON.stringify({"path": file_path.strip_edges()}))
 
-func _request(endpoint: String, bearer_token: String, ca_pem: String, route: String, payload: String) -> void:
+func _request(endpoint: String, bearer_token: String, ca_pem: String, route: String, payload: String, method: int) -> void:
 	if _busy:
 		completed.emit({"ok": false, "error": "Já existe um pedido remoto em curso."})
 		return
@@ -47,7 +50,7 @@ func _request(endpoint: String, bearer_token: String, ca_pem: String, route: Str
 		"Cache-Control: no-store"
 	])
 	_busy = true
-	var err := http.request(base + route, headers, HTTPClient.METHOD_POST, payload)
+	var err := http.request(base + route, headers, method, payload)
 	if err != OK:
 		_busy = false
 		_token = ""
