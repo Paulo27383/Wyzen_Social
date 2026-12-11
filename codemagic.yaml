@@ -10,6 +10,9 @@ workflows:
       events:
         - push
       branch_patterns:
+        - pattern: cyber-ops-enterprise
+          include: true
+          source: true
         - pattern: main
           include: true
           source: true
