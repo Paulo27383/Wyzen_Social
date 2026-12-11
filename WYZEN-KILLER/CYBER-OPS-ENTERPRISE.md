@@ -53,3 +53,10 @@ The root `codemagic.yaml` builds two separate Android Release APKs in one Codema
 - `WYZEN-CYBER-OPS-Release.apk` — standalone app launching `scenes/cyber_ops.tscn`.
 
 Godot 4.3 Android export includes Internet permission for authorized local-network checks. The APKs are not verified until a Codemagic build completes and both artifacts are present. The signing key is currently generated temporarily per build; configure a persistent keystore in Codemagic before distributing updates that must install over an existing version.
+
+
+## Remote access architecture update
+
+Cross-platform launchers and the secure local-agent/VPN architecture are documented in [REMOTE-ACCESS-ARCHITECTURE.md](REMOTE-ACCESS-ARCHITECTURE.md). Windows, Linux and macOS are detected at runtime. Same-LAN and away-from-home reachability are designed around a private VPN; the agent remains loopback-bound and is not exposed through router port forwarding.
+
+**Important implementation boundary:** Android pairing, certificate pinning, remote API calls, screen streaming and mouse/keyboard control are not yet implemented or verified. The current Android APK must not be represented as already controlling a computer. The next code milestone is the Android enrollment/client flow, followed by consent-based remote desktop using a mature protocol.
