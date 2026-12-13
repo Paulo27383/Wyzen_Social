@@ -58,7 +58,7 @@ class RecoveryUsbActivity : Activity() {
             textSize = 14f
             setTextColor(0xFFE0E8EF.toInt())
             setPadding(0, 18, 0, 24)
-            textIsSelectable = true
+            setTextIsSelectable(true)
         }
         scroll.addView(result)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
