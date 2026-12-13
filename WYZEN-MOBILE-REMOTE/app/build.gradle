@@ -46,6 +46,14 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = '17' }
+
+    // Bouncy Castle ships the same multi-release OSGi metadata in multiple JARs.
+    // Exclude only this duplicate metadata entry; keep all runtime classes/resources.
+    packaging {
+        resources {
+            excludes += ['META-INF/versions/9/OSGI-INF/MANIFEST.MF']
+        }
+    }
 }
 
 dependencies {
