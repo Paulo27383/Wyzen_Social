@@ -51,7 +51,7 @@ class AgentActivity : Activity() {
         info = TextView(this).apply { textSize = 14f }
         layout.addView(info)
         layout.addView(TextView(this).apply { text = "TOKEN CONFIDENCIAL:" })
-        tokenView = TextView(this).apply { textIsSelectable = true; textSize = 12f }
+        tokenView = TextView(this).apply { setTextIsSelectable(true); textSize = 12f }
         layout.addView(tokenView)
         layout.addView(button("COPIAR TOKEN") { copy("WYZEN token", currentToken) })
         layout.addView(TextView(this).apply { text = "CERTIFICADO PÚBLICO:" })
