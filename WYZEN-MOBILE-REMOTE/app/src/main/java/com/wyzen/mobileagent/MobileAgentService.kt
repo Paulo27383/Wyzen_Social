@@ -82,7 +82,9 @@ class MobileAgentService : Service() {
                 listener.bind(InetSocketAddress(InetAddress.getByName(bindIp), MobileAgentConfig.port()), 4)
                 server = listener
                 while (running) {
-                    val client = listener.accept()
+                    val accepted = listener.accept()
+                    val client = accepted as? SSLSocket
+                    if (client == null) { accepted.close(); continue }
                     thread(name = "WyzenMobileClient") { handleClient(client) }
                 }
             } catch (error: Exception) {
