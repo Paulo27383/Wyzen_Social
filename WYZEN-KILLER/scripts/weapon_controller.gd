@@ -46,7 +46,9 @@ func previous_ammo() -> void:
 func fire(origin: Vector2, direction: Vector2) -> Array[Dictionary]:
  var profile: Dictionary = get_selected_ammo()
  var shots: Array[Dictionary] = []
- var offsets: Array[float] = [0.0]\n if selected_index == 9:\n  offsets = [-0.10, 0.0, 0.10]
+ var offsets: Array[float] = [0.0]
+ if selected_index == 9:
+  offsets = [-0.10, 0.0, 0.10]
  for angle_offset in offsets:
   var shot_direction := direction.normalized().rotated(angle_offset)
   var projectile := {
