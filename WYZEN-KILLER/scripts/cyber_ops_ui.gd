@@ -2,9 +2,14 @@ extends Control
 
 const EngineScript = preload("res://scripts/cyber_ops_engine.gd")
 const RemoteScript = preload("res://scripts/cyber_ops_remote.gd")
+const AdvancedScript = preload("res://scripts/cyber_ops_advanced.gd")
 
 var engine = EngineScript.new()
 var remote = RemoteScript.new()
+var advanced: Node
+var advanced_authorization: CheckBox
+var web_target: LineEdit
+var honeypot_port: LineEdit
 var output: RichTextLabel
 var target_input: LineEdit
 var url_input: LineEdit
@@ -32,6 +37,10 @@ const RED := Color("#e87575")
 func _ready() -> void:
 	add_child(remote)
 	remote.completed.connect(_on_remote_completed)
+	advanced = AdvancedScript.new()
+	add_child(advanced)
+	advanced.web_scan_completed.connect(_on_web_scan_completed)
+	advanced.honeypot_event.connect(_on_honeypot_event)
 	_build_interface()
 
 func _build_interface() -> void:
@@ -149,6 +158,8 @@ func _build_interface() -> void:
 	scan_button.pressed.connect(_scan_host)
 	net_card.add_child(scan_button)
 
+	_build_advanced_modules(content)
+
 	_section_title(content, "Ligações seguras", "Acesso limitado a dispositivos teus e redes privadas/VPN.")
 	var remote_card := _card(content)
 	_card_heading(remote_card, "Ligação ao computador", "Inventário remoto de leitura e hash de ficheiros numa pasta de evidências aprovada.", "04")
@@ -230,6 +241,88 @@ func _build_interface() -> void:
 	output.add_theme_font_size_override("normal_font_size", 11)
 	output.text = "[color=#96a3ad]À espera de uma operação.[/color]"
 	output_panel.add_child(output)
+
+
+func _build_advanced_modules(content: VBoxContainer) -> void:
+	_section_title(content, "Nível médio", "Análise de logs, deteção de autenticação e revisão passiva de segurança Web.")
+	var logs := _card(content)
+	_card_heading(logs, "Painel de alertas de Logs", "Lê ficheiros de log locais e resume erros, avisos e eventos.", "08")
+	var log_button := _button("Selecionar log e analisar alertas", true)
+	log_button.pressed.connect(func(): _choose_advanced_file("logs"))
+	logs.add_child(log_button)
+	var login_button := _button("Detetar tentativas de Login", false)
+	login_button.pressed.connect(func(): _choose_advanced_file("login"))
+	logs.add_child(login_button)
+
+	var web := _card(content)
+	_card_heading(web, "Scanner de Vulnerabilidades Web", "Revisão passiva HTTPS de cabeçalhos defensivos. Sem exploração nem testes de intrusão.", "09")
+	web_target = _line_input("https://o-teu-dominio.com")
+	web.add_child(web_target)
+	var web_button := _button("Analisar cabeçalhos HTTPS", true)
+	web_button.pressed.connect(func(): _request_web_review())
+	web.add_child(web_button)
+
+	_section_title(content, "Nível difícil", "Deteção defensiva, correlação e análise estática sem executar ficheiros.")
+	var honey := _card(content)
+	_card_heading(honey, "Honeypot SSH", "Decoy TCP com banner SSH. Regista origem e horário; não recolhe palavras-passe.", "10")
+	honeypot_port = _line_input("Porta local (predefinição 2222)")
+	honeypot_port.text = "2222"
+	honey.add_child(honeypot_port)
+	advanced_authorization = CheckBox.new()
+	advanced_authorization.text = "Autorizo abrir esta porta na minha rede privada."
+	advanced_authorization.add_theme_color_override("font_color", TEXT_MUTED)
+	honey.add_child(advanced_authorization)
+	var start_honey := _button("Iniciar Honeypot SSH", true)
+	start_honey.pressed.connect(func():
+		var port := int(honeypot_port.text) if honeypot_port.text.is_valid_int() else 0
+		_finish(advanced.start_ssh_honeypot(port, advanced_authorization.button_pressed))
+	)
+	honey.add_child(start_honey)
+	var events_honey := _button("Ver tentativas registadas", false)
+	events_honey.pressed.connect(func(): _finish(advanced.get_honeypot_events()))
+	honey.add_child(events_honey)
+	var stop_honey := _button("Parar Honeypot", false)
+	stop_honey.pressed.connect(func(): _finish(advanced.stop_ssh_honeypot()))
+	honey.add_child(stop_honey)
+
+	var correlate := _card(content)
+	_card_heading(correlate, "Correlacionador de Eventos de Segurança", "Agrupa sinais de autenticação, rede, malware e privilégios por origem.", "11")
+	var correlate_button := _button("Selecionar log e correlacionar eventos", true)
+	correlate_button.pressed.connect(func(): _choose_advanced_file("correlate"))
+	correlate.add_child(correlate_button)
+
+	var malware := _card(content)
+	_card_heading(malware, "Sandbox para Análise de Malware", "Análise estática: hash, cabeçalhos, entropia e strings. Nunca executa o ficheiro.", "12")
+	var malware_button := _button("Selecionar ficheiro para análise estática", true)
+	malware_button.pressed.connect(func(): _choose_advanced_file("malware"))
+	malware.add_child(malware_button)
+
+func _choose_advanced_file(mode: String) -> void:
+	var dialog := FileDialog.new()
+	dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+	dialog.access = FileDialog.ACCESS_FILESYSTEM
+	dialog.title = "Selecionar ficheiro para " + mode
+	add_child(dialog)
+	dialog.file_selected.connect(func(path: String):
+		match mode:
+			"logs": _finish(advanced.analyze_logs(path))
+			"login": _finish(advanced.detect_login_attempts(path))
+			"correlate": _finish(advanced.correlate_events(path))
+			"malware": _finish(advanced.inspect_file_static(path))
+		dialog.queue_free()
+	)
+	dialog.canceled.connect(func(): dialog.queue_free())
+	dialog.popup_centered_ratio(0.85)
+
+func _request_web_review() -> void:
+	_show("A consultar apenas cabeçalhos HTTPS do domínio indicado...")
+	advanced.request_web_security_review(web_target.text)
+
+func _on_web_scan_completed(result: Dictionary) -> void:
+	_finish(result)
+
+func _on_honeypot_event(event: Dictionary) -> void:
+	last_result = {"module": "SSH_HONEYPOT_EVENT", "event": event}
 
 func _section_title(parent: VBoxContainer, title_text: String, detail: String) -> void:
 	var box := VBoxContainer.new()
