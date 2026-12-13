@@ -1,4 +1,4 @@
-name: WYZEN NEXUS - Module validation
+name: WYZEN CYBER OPS - Module validation
 
 on:
   push:
@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   godot-validation:
-    name: Validate game and Cyber Ops project
+    name: Validate WYZEN CYBER OPS project
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -34,11 +34,9 @@ jobs:
       - name: Verify required project files
         run: |
           test -f project.godot
-          test -f scenes/nexus_hub.tscn
-          test -f scenes/main.tscn
           test -f scenes/cyber_ops.tscn
           test -f scripts/cyber_ops_engine.gd
-          test -f tests/test_campaign.gd
+          test -f scripts/cyber_ops_advanced.gd
           test -f tests/test_cyber_ops.gd
       - name: Import and parse Godot project
         shell: bash
@@ -48,10 +46,10 @@ jobs:
           if grep -E "SCRIPT ERROR|ERROR: Failed to load script|Parse Error" /tmp/wyzen-godot-import.log; then
             exit 1
           fi
-      - name: Run campaign tests
-        run: godot --headless --path . --script tests/test_campaign.gd
-      - name: Run Cyber Ops smoke test
-        run: godot --headless --path . --script tests/test_cyber_ops.gd
+      - name: Run Cyber Ops smoke tests
+        run: |
+          godot --headless --path . --script tests/test_cyber_ops.gd
+          godot --headless --path . --script tests/test_cyber_ops_advanced.gd
       - name: Validate desktop agent
         run: |
           python3 -m py_compile desktop-agent/wyzen_cyber_agent.py desktop-agent/pcap_analyzer.py desktop-agent/test_pcap_analyzer.py desktop-agent/test_cyber_agent.py
