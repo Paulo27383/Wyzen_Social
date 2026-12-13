@@ -1,13 +1,15 @@
 extends Control
+
 const EngineScript = preload("res://scripts/cyber_ops_engine.gd")
+const RemoteScript = preload("res://scripts/cyber_ops_remote.gd")
+
 var engine = EngineScript.new()
+var remote = RemoteScript.new()
 var output: RichTextLabel
 var target_input: LineEdit
 var url_input: LineEdit
 var authorization: CheckBox
 var last_result: Dictionary = {}
-const RemoteScript = preload("res://scripts/cyber_ops_remote.gd")
-var remote = RemoteScript.new()
 var remote_endpoint: LineEdit
 var remote_token: LineEdit
 var remote_ca: TextEdit
@@ -15,174 +17,343 @@ var remote_file_path: LineEdit
 var mobile_endpoint: LineEdit
 var mobile_token: LineEdit
 var mobile_certificate: TextEdit
+
+const BG := Color("#0b0e12")
+const SURFACE := Color("#141a20")
+const SURFACE_ALT := Color("#192129")
+const BORDER := Color("#27333d")
+const GREEN := Color("#39c98a")
+const TEXT_MAIN := Color("#edf2f5")
+const TEXT_MUTED := Color("#96a3ad")
+const BLUE := Color("#6ba9ed")
+const ORANGE := Color("#e9a45b")
+const RED := Color("#e87575")
+
 func _ready() -> void:
 	add_child(remote)
 	remote.completed.connect(_on_remote_completed)
 	_build_interface()
+
 func _build_interface() -> void:
-	var bg := ColorRect.new()
-	bg.color = Color("#07111d")
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
+	var background := ColorRect.new()
+	background.color = BG
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(background)
+
 	var root := VBoxContainer.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.add_theme_constant_override("separation", 10)
-	root.offset_left = 22
-	root.offset_right = -22
-	root.offset_top = 18
-	root.offset_bottom = -18
+	root.offset_left = 18
+	root.offset_right = -18
+	root.offset_top = 16
+	root.offset_bottom = -14
+	root.add_theme_constant_override("separation", 12)
 	add_child(root)
+
 	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 8)
 	root.add_child(header)
-	var title := Label.new()
-	title.text = "WYZEN CYBER OPS / ENTERPRISE"
-	title.add_theme_font_size_override("font_size", 24)
-	title.add_theme_color_override("font_color", Color("#e8bd68"))
-	header.add_child(title)
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(spacer)
-	var back := Button.new()
-	back.text = "VOLTAR AO NEXUS"
+
+	var brand := VBoxContainer.new()
+	brand.add_theme_constant_override("separation", 1)
+	brand.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(brand)
+
+	var name := Label.new()
+	name.text = "WYZEN  /  CYBER OPS"
+	name.add_theme_font_size_override("font_size", 18)
+	name.add_theme_color_override("font_color", TEXT_MAIN)
+	brand.add_child(name)
+
+	var caption := Label.new()
+	caption.text = "CENTRO DE SEGURANÇA"
+	caption.add_theme_font_size_override("font_size", 10)
+	caption.add_theme_color_override("font_color", GREEN)
+	brand.add_child(caption)
+
+	var back := _button("Voltar", false)
+	back.custom_minimum_size = Vector2(88, 40)
 	back.pressed.connect(_on_back_pressed)
 	header.add_child(back)
-	var subtitle := Label.new()
-	subtitle.text = "CENTRO DE OPERAÇÕES • EXECUÇÃO LOCAL • EVIDÊNCIAS VERIFICÁVEIS"
-	subtitle.add_theme_color_override("font_color", Color("#9cb3c6"))
-	root.add_child(subtitle)
+
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	root.add_child(scroll)
-	var grid := GridContainer.new()
-	grid.columns = 1
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 12)
-	grid.add_theme_constant_override("v_separation", 10)
-	scroll.add_child(grid)
-	var file_card := _card(grid, "01  INTEGRIDADE DE FICHEIROS", "Seleciona um ficheiro para calcular SHA-256 e tamanho.")
-	var file_button := Button.new()
-	file_button.text = "ANALISAR FICHEIRO"
+
+	var content := VBoxContainer.new()
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.add_theme_constant_override("separation", 12)
+	scroll.add_child(content)
+
+	var intro := VBoxContainer.new()
+	intro.add_theme_constant_override("separation", 3)
+	content.add_child(intro)
+
+	var heading := Label.new()
+	heading.text = "Segurança, sem complicações."
+	heading.add_theme_font_size_override("font_size", 23)
+	heading.add_theme_color_override("font_color", TEXT_MAIN)
+	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	intro.add_child(heading)
+
+	var description := Label.new()
+	description.text = "Ferramentas locais e ligações autorizadas num só lugar."
+	description.add_theme_font_size_override("font_size", 12)
+	description.add_theme_color_override("font_color", TEXT_MUTED)
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	intro.add_child(description)
+
+	var status_card := _card(content)
+	var status_row := HBoxContainer.new()
+	status_card.add_child(status_row)
+	var status_dot := Label.new()
+	status_dot.text = "●"
+	status_dot.add_theme_color_override("font_color", GREEN)
+	status_row.add_child(status_dot)
+	var status_text := Label.new()
+	status_text.text = "Pronto para operar"
+	status_text.add_theme_color_override("font_color", TEXT_MAIN)
+	status_text.add_theme_font_size_override("font_size", 14)
+	status_row.add_child(status_text)
+	var status_note := Label.new()
+	status_note.text = "As operações só começam quando selecionares uma ferramenta."
+	status_note.add_theme_font_size_override("font_size", 11)
+	status_note.add_theme_color_override("font_color", TEXT_MUTED)
+	status_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status_card.add_child(status_note)
+
+	_section_title(content, "Análise local", "Verificações executadas neste dispositivo.")
+	var file_card := _card(content)
+	_card_heading(file_card, "Integridade de ficheiros", "Calcula o tamanho e o hash SHA-256 de um ficheiro.", "01")
+	var file_button := _button("Selecionar ficheiro", true)
 	file_button.pressed.connect(_choose_file)
 	file_card.add_child(file_button)
-	var url_card := _card(grid, "02  URL INTELLIGENCE", "Inspeção heurística local; não visita o endereço.")
-	url_input = LineEdit.new()
-	url_input.placeholder_text = "https://exemplo.com/..."
+
+	var url_card := _card(content)
+	_card_heading(url_card, "Análise de endereços", "Avaliação heurística local. Não abre nem visita o endereço.", "02")
+	url_input = _line_input("https://exemplo.com")
 	url_card.add_child(url_input)
-	var url_button := Button.new()
-	url_button.text = "ANALISAR ENDEREÇO"
+	var url_button := _button("Analisar endereço", true)
 	url_button.pressed.connect(_analyze_url)
 	url_card.add_child(url_button)
-	var net_card := _card(grid, "03  PRIVATE NETWORK CHECK", "Verifica portas TCP selecionadas num IPv4 privado.")
-	target_input = LineEdit.new()
-	target_input.placeholder_text = "Ex.: 192.168.1.1"
+
+	var net_card := _card(content)
+	_card_heading(net_card, "Verificação de rede privada", "Verifica portas selecionadas apenas num IPv4 privado autorizado.", "03")
+	target_input = _line_input("Ex.: 192.168.1.1")
 	net_card.add_child(target_input)
 	authorization = CheckBox.new()
-	authorization.text = "Tenho autorização para analisar este dispositivo/rede."
+	authorization.text = "Tenho autorização para analisar esta rede/dispositivo."
+	authorization.add_theme_color_override("font_color", TEXT_MUTED)
 	net_card.add_child(authorization)
-	var scan_button := Button.new()
-	scan_button.text = "VERIFICAR PORTAS AUTORIZADAS"
+	var scan_button := _button("Verificar portas autorizadas", true)
 	scan_button.pressed.connect(_scan_host)
 	net_card.add_child(scan_button)
-	var remote_card := _card(grid, "04  ACESSO REMOTO AUTORIZADO", "Inventário remoto somente de leitura. Exige VPN/rede privada, token e CA confiável. O token fica apenas na memória desta sessão.")
-	remote_endpoint = LineEdit.new()
-	remote_endpoint.placeholder_text = "https://192.168.1.20:8765 ou https://pc.tailnet.ts.net"
+
+	_section_title(content, "Ligações seguras", "Acesso limitado a dispositivos teus e redes privadas/VPN.")
+	var remote_card := _card(content)
+	_card_heading(remote_card, "Ligação ao computador", "Inventário remoto de leitura e hash de ficheiros numa pasta de evidências aprovada.", "04")
+	remote_endpoint = _line_input("https://IP-PRIVADO:8765 ou https://nome.tailnet.ts.net")
 	remote_card.add_child(remote_endpoint)
-	remote_token = LineEdit.new()
-	remote_token.placeholder_text = "Token secreto (mínimo 32 caracteres)"
+	remote_token = _line_input("Token secreto (mínimo 32 caracteres)")
 	remote_token.secret = true
 	remote_card.add_child(remote_token)
-	remote_ca = TextEdit.new()
-	remote_ca.custom_minimum_size.y = 90
-	remote_ca.placeholder_text = "Cola aqui o certificado CA público em formato PEM (BEGIN CERTIFICATE...)"
+	remote_ca = _text_input("Certificado CA público em formato PEM", 78)
 	remote_card.add_child(remote_ca)
-	var remote_button := Button.new()
-	remote_button.text = "LIGAR E LER INVENTÁRIO"
-	remote_button.pressed.connect(_request_remote_inventory)
-	remote_card.add_child(remote_button)
-	remote_file_path = LineEdit.new()
-	remote_file_path.placeholder_text = "Caminho no PC dentro de WyzenCyberEvidence"
+	var inventory_button := _button("Ligar e consultar inventário", true)
+	inventory_button.pressed.connect(_request_remote_inventory)
+	remote_card.add_child(inventory_button)
+	remote_file_path = _line_input("Ficheiro dentro de WyzenCyberEvidence")
 	remote_card.add_child(remote_file_path)
-	var hash_remote_button := Button.new()
-	hash_remote_button.text = "CALCULAR SHA-256 NO PC"
-	hash_remote_button.pressed.connect(_request_remote_file_hash)
-	remote_card.add_child(hash_remote_button)
-	var clear_remote_button := Button.new()
-	clear_remote_button.text = "DESLIGAR / LIMPAR SESSÃO"
-	clear_remote_button.pressed.connect(_clear_remote_session)
-	remote_card.add_child(clear_remote_button)
-	var mobile_card := _card(grid, "05  ANDROID ↔ ANDROID", "Consulta autorizada e somente de leitura de outro telemóvel com WYZEN MOBILE AGENT ativo na mesma rede privada ou VPN.")
-	mobile_endpoint = LineEdit.new()
-	mobile_endpoint.placeholder_text = "https://IP-PRIVADO-DO-OUTRO-TELEMOVEL:8766"
+	var hash_button := _button("Calcular SHA-256 no computador", false)
+	hash_button.pressed.connect(_request_remote_file_hash)
+	remote_card.add_child(hash_button)
+	var clear_button := _button("Terminar sessão segura", false)
+	clear_button.pressed.connect(_clear_remote_session)
+	remote_card.add_child(clear_button)
+
+	var mobile_card := _card(content)
+	_card_heading(mobile_card, "Ligação a outro Android", "Consulta autorizada e somente de leitura através da mesma rede privada ou VPN.", "05")
+	mobile_endpoint = _line_input("https://IP-PRIVADO-DO-ANDROID:8766")
 	mobile_card.add_child(mobile_endpoint)
-	mobile_token = LineEdit.new()
+	mobile_token = _line_input("Token do telemóvel de destino")
 	mobile_token.secret = true
-	mobile_token.placeholder_text = "Token do telemóvel de destino"
 	mobile_card.add_child(mobile_token)
-	mobile_certificate = TextEdit.new()
-	mobile_certificate.custom_minimum_size.y = 90
-	mobile_certificate.placeholder_text = "Certificado público copiado do WYZEN MOBILE AGENT"
+	mobile_certificate = _text_input("Certificado público PEM do WYZEN MOBILE AGENT", 78)
 	mobile_card.add_child(mobile_certificate)
-	var mobile_button := Button.new()
-	mobile_button.text = "CONSULTAR OUTRO TELEMÓVEL"
+	var mobile_button := _button("Consultar Android autorizado", true)
 	mobile_button.pressed.connect(_request_mobile_inventory)
 	mobile_card.add_child(mobile_button)
-	var recovery_card := _card(grid, "06  WYZEN DEVICE RECOVERY", "Diagnóstico guiado e recuperação oficial para dispositivos Android e iPhone. Não contorna PIN, FRP ou bloqueios antirroubo.")
+
+	_section_title(content, "Assistência e registos", "Orientação oficial e documentação das operações.")
+	var recovery_card := _card(content)
+	_card_heading(recovery_card, "Recuperação de dispositivo", "Gera passos seguros para recuperação de Android ou iPhone. Não contorna PIN, FRP ou bloqueios antirroubo.", "06")
 	var recovery_platform := OptionButton.new()
 	recovery_platform.add_item("Android")
 	recovery_platform.add_item("iPhone / iOS")
+	_style_option(recovery_platform)
 	recovery_card.add_child(recovery_platform)
-	var recovery_brand := LineEdit.new()
-	recovery_brand.placeholder_text = "Marca e modelo (ex.: itel A667L)"
+	var recovery_brand := _line_input("Marca e modelo do dispositivo")
 	recovery_card.add_child(recovery_brand)
 	var recovery_issue := OptionButton.new()
 	for issue in ["PIN / padrão / senha esquecida", "Conta Google / Apple", "Bloqueio após reposição (FRP / Activation Lock)", "Ecrã danificado / não responde", "Telemóvel não inicia", "Preparar reposição de fábrica"]:
 		recovery_issue.add_item(issue)
+	_style_option(recovery_issue)
 	recovery_card.add_child(recovery_issue)
 	var recovery_owner := CheckBox.new()
-	recovery_owner.text = "Confirmo que sou o proprietário ou técnico autorizado."
+	recovery_owner.text = "Sou o proprietário ou técnico autorizado."
+	recovery_owner.add_theme_color_override("font_color", TEXT_MUTED)
 	recovery_card.add_child(recovery_owner)
-	var recovery_button := Button.new()
-	recovery_button.text = "GERAR PLANO DE RECUPERAÇÃO"
+	var recovery_button := _button("Gerar plano de recuperação", true)
 	recovery_button.pressed.connect(func(): _build_recovery_plan(recovery_platform, recovery_brand, recovery_issue, recovery_owner))
 	recovery_card.add_child(recovery_button)
-	var report_card := _card(grid, "07  EVIDÊNCIAS E RELATÓRIOS", "Guarda o resultado da última operação em JSON no armazenamento da aplicação.")
-	var report_button := Button.new()
-	report_button.text = "GUARDAR RELATÓRIO"
+
+	var report_card := _card(content)
+	_card_heading(report_card, "Relatórios", "Guarda o resultado da última operação em JSON no armazenamento da aplicação.", "07")
+	var report_button := _button("Guardar último relatório", true)
 	report_button.pressed.connect(_save_report)
 	report_card.add_child(report_button)
+
 	var privacy := Label.new()
-	privacy.text = "Sem exploração, força bruta ou acesso a terceiros. Resultados limitados ao que o dispositivo consegue observar."
+	privacy.text = "Privacidade por padrão: sem exploração, força bruta, acesso oculto ou análise de terceiros. As ferramentas mostram apenas o que conseguem verificar."
 	privacy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	privacy.add_theme_color_override("font_color", Color("#9cb3c6"))
-	report_card.add_child(privacy)
-	var output_title := Label.new()
-	output_title.text = "CONSOLE DE RESULTADOS"
-	output_title.add_theme_color_override("font_color", Color("#e8bd68"))
-	root.add_child(output_title)
+	privacy.add_theme_font_size_override("font_size", 10)
+	privacy.add_theme_color_override("font_color", TEXT_MUTED)
+	content.add_child(privacy)
+
+	_section_title(content, "Resultado da operação", "Os resultados aparecem aqui. Nenhum teste é executado automaticamente.")
+	var output_panel := _card(content)
 	output = RichTextLabel.new()
 	output.bbcode_enabled = true
-	output.scroll_following = true
-	output.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	output.custom_minimum_size.y = 120
-	output.text = "[color=#9cb3c6]Pronto. Escolhe uma operação. Nenhum teste foi executado automaticamente.[/color]"
-	root.add_child(output)
-func _card(grid: GridContainer, title_text: String, description: String) -> VBoxContainer:
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(0, 150)
+	output.fit_content = true
+	output.scroll_active = true
+	output.custom_minimum_size.y = 100
+	output.add_theme_font_size_override("normal_font_size", 11)
+	output.text = "[color=#96a3ad]À espera de uma operação.[/color]"
+	output_panel.add_child(output)
+
+func _section_title(parent: VBoxContainer, title_text: String, detail: String) -> void:
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 7)
+	box.add_theme_constant_override("separation", 2)
+	parent.add_child(box)
+	var title := Label.new()
+	title.text = title_text
+	title.add_theme_font_size_override("font_size", 16)
+	title.add_theme_color_override("font_color", TEXT_MAIN)
+	box.add_child(title)
+	var note := Label.new()
+	note.text = detail
+	note.add_theme_font_size_override("font_size", 10)
+	note.add_theme_color_override("font_color", TEXT_MUTED)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(note)
+
+func _card(parent: VBoxContainer) -> VBoxContainer:
+	var panel := PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var style := StyleBoxFlat.new()
+	style.bg_color = SURFACE
+	style.border_color = BORDER
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(13)
+	style.content_margin_left = 13
+	style.content_margin_right = 13
+	style.content_margin_top = 12
+	style.content_margin_bottom = 12
+	panel.add_theme_stylebox_override("panel", style)
+	parent.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
 	panel.add_child(box)
+	return box
+
+func _card_heading(parent: VBoxContainer, title_text: String, detail: String, number: String) -> void:
+	var row := HBoxContainer.new()
+	parent.add_child(row)
 	var heading := Label.new()
 	heading.text = title_text
-	heading.add_theme_color_override("font_color", Color("#e8bd68"))
-	box.add_child(heading)
-	var detail := Label.new()
-	detail.text = description
-	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	detail.add_theme_color_override("font_color", Color("#b7c8d6"))
-	box.add_child(detail)
-	grid.add_child(panel)
-	return box
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading.add_theme_font_size_override("font_size", 14)
+	heading.add_theme_color_override("font_color", TEXT_MAIN)
+	row.add_child(heading)
+	var index := Label.new()
+	index.text = number
+	index.add_theme_font_size_override("font_size", 10)
+	index.add_theme_color_override("font_color", GREEN)
+	row.add_child(index)
+	var description := Label.new()
+	description.text = detail
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	description.add_theme_font_size_override("font_size", 10)
+	description.add_theme_color_override("font_color", TEXT_MUTED)
+	parent.add_child(description)
+
+func _button(label: String, primary: bool) -> Button:
+	var button := Button.new()
+	button.text = label
+	button.custom_minimum_size.y = 42
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.add_theme_font_size_override("font_size", 12)
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = GREEN if primary else SURFACE_ALT
+	normal.border_color = GREEN if primary else BORDER
+	normal.set_border_width_all(1)
+	normal.set_corner_radius_all(9)
+	normal.content_margin_left = 12
+	normal.content_margin_right = 12
+	normal.content_margin_top = 8
+	normal.content_margin_bottom = 8
+	var hover := normal.duplicate() as StyleBoxFlat
+	hover.bg_color = Color("#2caa78") if primary else Color("#222d36")
+	var pressed := normal.duplicate() as StyleBoxFlat
+	pressed.bg_color = Color("#239568") if primary else Color("#10171d")
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", pressed)
+	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	button.add_theme_color_override("font_color", Color("#07110c") if primary else TEXT_MAIN)
+	button.add_theme_color_override("font_hover_color", Color("#07110c") if primary else TEXT_MAIN)
+	button.add_theme_color_override("font_pressed_color", Color("#07110c") if primary else TEXT_MAIN)
+	return button
+
+func _line_input(hint: String) -> LineEdit:
+	var field := LineEdit.new()
+	field.placeholder_text = hint
+	field.custom_minimum_size.y = 40
+	field.add_theme_color_override("font_color", TEXT_MAIN)
+	field.add_theme_color_override("font_placeholder_color", TEXT_MUTED)
+	field.add_theme_stylebox_override("normal", _input_style())
+	field.add_theme_stylebox_override("focus", _input_style(true))
+	return field
+
+func _text_input(hint: String, height: float) -> TextEdit:
+	var field := TextEdit.new()
+	field.placeholder_text = hint
+	field.custom_minimum_size.y = height
+	field.add_theme_color_override("font_color", TEXT_MAIN)
+	field.add_theme_color_override("font_placeholder_color", TEXT_MUTED)
+	field.add_theme_stylebox_override("normal", _input_style())
+	field.add_theme_stylebox_override("focus", _input_style(true))
+	return field
+
+func _input_style(focused: bool = false) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = SURFACE_ALT
+	style.border_color = GREEN if focused else BORDER
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(8)
+	style.content_margin_left = 9
+	style.content_margin_right = 9
+	style.content_margin_top = 7
+	style.content_margin_bottom = 7
+	return style
+
+func _style_option(option: OptionButton) -> void:
+	option.custom_minimum_size.y = 40
+	option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	option.add_theme_color_override("font_color", TEXT_MAIN)
+	option.add_theme_stylebox_override("normal", _input_style())
+	option.add_theme_stylebox_override("hover", _input_style(true))
+
 func _choose_file() -> void:
 	var dialog := FileDialog.new()
 	dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
@@ -195,8 +366,13 @@ func _choose_file() -> void:
 	)
 	dialog.canceled.connect(func(): dialog.queue_free())
 	dialog.popup_centered_ratio(0.85)
-func _analyze_url() -> void: _finish(engine.analyze_url(url_input.text))
-func _scan_host() -> void: _finish(engine.scan_private_host(target_input.text, authorization.button_pressed))
+
+func _analyze_url() -> void:
+	_finish(engine.analyze_url(url_input.text))
+
+func _scan_host() -> void:
+	_finish(engine.scan_private_host(target_input.text, authorization.button_pressed))
+
 func _request_remote_inventory() -> void:
 	_show("A validar endpoint, token e certificado...")
 	remote.request_inventory(remote_endpoint.text, remote_token.text, remote_ca.text)
@@ -215,7 +391,7 @@ func _clear_remote_session() -> void:
 	mobile_token.clear()
 	remote_ca.clear()
 	mobile_certificate.clear()
-	_show("Sessão remota desligada. O token foi removido da memória.")
+	_show("Sessão remota terminada. Os tokens foram removidos da memória.")
 
 func _on_remote_completed(result: Dictionary) -> void:
 	_finish(result)
@@ -224,17 +400,18 @@ func _save_report() -> void:
 	if last_result.is_empty():
 		_show("Ainda não existe resultado para guardar.")
 		return
-	_show(JSON.stringify(engine.save_report(last_result), "\\t"))
+	_show(JSON.stringify(engine.save_report(last_result), "\t"))
+
 func _finish(result: Dictionary) -> void:
 	last_result = result
-	_show(JSON.stringify(result, "\\t"))
-func _show(value: String) -> void:
-	output.text = "[color=#d8e4ec]" + value.replace("[", "\\\\[").replace("]", "\\\\]") + "[/color]"
+	_show(JSON.stringify(result, "\t"))
 
+func _show(value: String) -> void:
+	output.text = "[color=#edf2f5]" + value.replace("[", "\\[").replace("]", "\\]") + "[/color]"
 
 func _build_recovery_plan(platform: OptionButton, brand: LineEdit, issue: OptionButton, owner: CheckBox) -> void:
 	if not owner.button_pressed:
-		_show("ACESSO NEGADO: confirma que és o proprietário ou técnico autorizado. Não recolhemos documentos de identidade nesta versão.")
+		_show("ACESSO NÃO AUTORIZADO: confirma que és o proprietário ou técnico autorizado.")
 		return
 	var device_type := "Android" if platform.selected == 0 else "iPhone / iOS"
 	var issue_text := issue.get_item_text(issue.selected)
@@ -260,7 +437,7 @@ func _build_recovery_plan(platform: OptionButton, brand: LineEdit, issue: Option
 		steps.append("2. Testa carregador/cabo compatíveis e procura diagnóstico de bateria, porta e placa numa assistência. Não faças reposição antes de avaliar os dados.")
 	else:
 		steps.append("2. AVISO: reposição de fábrica pode apagar dados locais. Faz cópia de segurança quando possível e confirma que conheces as credenciais da conta associada antes de prosseguir.")
-	steps.append("3. Não uses ferramentas de bypass, FRP removal, exploração ou serviços que prometem desbloqueio garantido.")
+	steps.append("3. Não uses ferramentas de bypass, força bruta ou serviços que prometem desbloqueio garantido.")
 	steps.append("4. Guarda o relatório do caso e encaminha para suporte oficial se a recuperação exigir validação de propriedade.")
 	last_result = {"module":"WYZEN DEVICE RECOVERY","status":"GUIDANCE_GENERATED","device":device_name,"platform":device_type,"issue":issue_text,"owner_authorized":true,"steps":steps,"limitations":"Não remove PIN/padrão/senha, não contorna FRP/Activation Lock e não garante recuperação de dados."}
 	_finish(last_result)
