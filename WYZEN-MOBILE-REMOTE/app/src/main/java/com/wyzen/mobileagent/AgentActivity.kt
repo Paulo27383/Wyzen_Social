@@ -55,7 +55,7 @@ class AgentActivity : Activity() {
         layout.addView(tokenView)
         layout.addView(button("COPIAR TOKEN") { copy("WYZEN token", currentToken) })
         layout.addView(TextView(this).apply { text = "CERTIFICADO PÚBLICO:" })
-        certView = TextView(this).apply { textIsSelectable = true; textSize = 10f }
+        certView = TextView(this).apply { setTextIsSelectable(true); textSize = 10f }
         layout.addView(certView)
         layout.addView(button("COPIAR CERTIFICADO") { copy("WYZEN public certificate", currentCert) })
         layout.addView(TextView(this).apply {
