@@ -20,11 +20,11 @@ func _ready() -> void:
 func analyze_logs(path: String) -> Dictionary:
 	var content := _read_text(path)
 	if not content.ok: return content
-	var lines := content.text.split("\n", false)
+	var lines: PackedStringArray = content.text.split("\n", false)
 	var counts := {"ERROR": 0, "WARN": 0, "INFO": 0, "OTHER": 0}
 	var samples: Array[String] = []
 	for line in lines:
-		var upper := line.to_upper()
+		var upper: String = line.to_upper()
 		if "ERROR" in upper or "FAILED" in upper or "FATAL" in upper:
 			counts.ERROR += 1
 			if samples.size() < 20: samples.append(line.substr(0, 240))
@@ -45,7 +45,7 @@ func detect_login_attempts(path: String) -> Dictionary:
 	var by_ip: Dictionary = {}
 	var matched := 0
 	for line in content.text.split("\n", false):
-		var lower := line.to_lower()
+		var lower: String = line.to_lower()
 		var is_failure := false
 		for pattern in patterns:
 			if pattern in lower:
@@ -200,7 +200,7 @@ func _extract_strings(bytes: PackedByteArray, limit: int) -> String:
 	var current := ""
 	for byte in bytes:
 		if byte >= 32 and byte <= 126:
-			current += char(byte)
+			current += String.chr(byte)
 		else:
 			if current.length() >= 5: result += current + "\n"
 			current = ""
