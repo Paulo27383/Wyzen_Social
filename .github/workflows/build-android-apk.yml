@@ -1,14 +1,8 @@
-name: Build WYZEN NEXUS Android Release
+name: Build WYZEN CYBER OPS Android Release
 
 on:
   push:
-    branches: [main, cyber-ops-enterprise]
-    paths:
-      - "WYZEN-MOBILE-REMOTE/**"
-      - "WYZEN-KILLER/**"
-      - ".github/workflows/build-android-apk.yml"
-  pull_request:
-    branches: [main]
+    branches: [cyber-ops-enterprise]
     paths:
       - "WYZEN-MOBILE-REMOTE/**"
       - "WYZEN-KILLER/**"
@@ -16,7 +10,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: wyzen-nexus-android-release-${{ github.ref }}
+  group: wyzen-cyber-ops-android-release-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -24,7 +18,7 @@ permissions:
 
 jobs:
   build-release:
-    name: Build unified WYZEN NEXUS APK
+    name: Build WYZEN CYBER OPS Release APK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -77,14 +71,14 @@ jobs:
           keytool -genkeypair -noprompt -keystore "$RUNNER_TEMP/wyzen-ci.keystore" \
             -storepass "$PASSWORD" -keypass "$PASSWORD" -alias wyzen-ci \
             -keyalg RSA -keysize 2048 -validity 3650 \
-            -dname "CN=WYZEN NEXUS, O=WYZEN, C=AO"
+            -dname "CN=WYZEN CYBER OPS, O=WYZEN, C=AO"
           {
             echo "WY_KEYSTORE_PATH=$RUNNER_TEMP/wyzen-ci.keystore"
             echo "WY_KEYSTORE_PASSWORD=$PASSWORD"
             echo "WY_KEY_ALIAS=wyzen-ci"
           } >> "$GITHUB_ENV"
 
-      - name: Build unified Release APK
+      - name: Build WYZEN CYBER OPS Release APK
         run: gradle --no-daemon --stacktrace -p WYZEN-MOBILE-REMOTE :app:assembleRelease
 
       - name: Verify APK and signature
@@ -95,13 +89,15 @@ jobs:
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           unzip -l "$APK" | grep -q "assets/project.godot"
-          echo "Verified unified APK: $APK"
+          unzip -p "$APK" assets/project.godot | grep -q 'config/name="WYZEN CYBER OPS"'
+          unzip -p "$APK" assets/project.godot | grep -q 'run/main_scene="res://scenes/cyber_ops.tscn"'
+          echo "Verified WYZEN CYBER OPS APK: $APK"
           sha256sum "$APK"
 
-      - name: Upload WYZEN NEXUS Release APK
+      - name: Upload WYZEN CYBER OPS Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: WYZEN-NEXUS-Android-Release
+          name: WYZEN-CYBER-OPS-Android-Release
           path: WYZEN-MOBILE-REMOTE/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
