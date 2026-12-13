@@ -69,7 +69,7 @@ func correlate_events(path: String) -> Dictionary:
 	ip_regex.compile("(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)")
 	var events: Dictionary = {}
 	for line in content.text.split("\n", false):
-		var lower := line.to_lower()
+		var lower: String = line.to_lower()
 		var tags: Array[String] = []
 		if "failed password" in lower or "authentication failure" in lower or "login failed" in lower: tags.append("AUTH_FAILURE")
 		if "port scan" in lower or "connection refused" in lower or "syn" in lower: tags.append("NETWORK_ACTIVITY")
