@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import app from "../src/server.js";
+process.env.NODE_ENV = "test";
+const { default: app } = await import("../src/server.js");
 
 async function withServer(fn) {
   const server = app.listen(0);
