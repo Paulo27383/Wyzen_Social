@@ -33,11 +33,11 @@ private fun FormLabScreen() {
     var apiUrl by remember { mutableStateOf("") }
     var template by remember { mutableStateOf("social") }
     var link by remember { mutableStateOf("") }
-    var status by remember { mutableStateOf("Indica o endereço HTTPS da API para gerar links públicos.") }
+    var status by remember { mutableStateOf("Configura o endereço HTTPS do servidor WYZEN para criar links públicos.") }
     var loading by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    val templates = listOf("social" to "Rede social", "chat" to "Mensagens", "store" to "Loja online", "video" to "Vídeos")
+    val templates = listOf("social" to "Feed social (demonstração)", "photos" to "Galeria de fotos (demonstração)", "chat" to "Mensagens (demonstração)", "store" to "Loja online (demonstração)", "video" to "Vídeos curtos (demonstração)")
 
     MaterialTheme(colorScheme = darkColorScheme()) {
         Surface(Modifier.fillMaxSize()) {
@@ -50,7 +50,7 @@ private fun FormLabScreen() {
                 Card {
                     Column(Modifier.padding(14.dp)) {
                         Text("AMBIENTE DE TESTE", style = MaterialTheme.typography.titleSmall)
-                        Text("Os links identificam o teste. Não imitam páginas oficiais e nunca recolhem palavras-passe.")
+                        Text("Modelos visuais independentes inspirados em categorias de aplicações. Identificam sempre o teste e nunca pedem palavras-passe.")
                     }
                 }
                 OutlinedTextField(
@@ -118,7 +118,7 @@ private fun FormLabScreen() {
                         }
                     ) { Text("COPIAR LINK") }
                 }
-                Text("Os participantes devem saber que estão num teste e enviar apenas dados fictícios ou autorizados.", style = MaterialTheme.typography.bodySmall)
+                Text("O servidor WYZEN tem de estar acessível pela Internet para links públicos. Os dados recolhidos limitam-se a email, telefone e mensagem de teste, com consentimento; nunca palavras-passe.", style = MaterialTheme.typography.bodySmall)
             }
         }
     }
