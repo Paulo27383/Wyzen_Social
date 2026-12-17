@@ -11,7 +11,7 @@ const PORT = Number(process.env.PORT || 3000);
 const PUBLIC_URL = (process.env.APP_PUBLIC_URL || ("http://localhost:" + PORT)).replace(/\/$/, "");
 const TTL_MS = 60 * 60 * 1000;
 const sessions = new Map();
-const allowed = new Set(["social", "chat", "store", "video"]);
+const allowed = new Set(["social", "chat", "store", "video", "photos"]);
 
 function cleanExpired() {
   const now = Date.now();
